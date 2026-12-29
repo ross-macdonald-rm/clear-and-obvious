@@ -1,6 +1,6 @@
 # Clear & Obvious
 
-You are the video referee. Judge real VAR calls from three camera angles, then find out what the officials did.
+You are the video referee. Judge real calls from three camera angles, then find out what the officials did.
 
 - `game/` is the game: plain HTML, CSS and JavaScript with three.js. Sources and licences are in `game/ASSETS.md`.
 - `website/` holds the build script, icons, link preview picture and three.js.

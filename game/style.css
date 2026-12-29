@@ -63,7 +63,8 @@ h1,h2,h3,p,figure{margin:0}
 #truth .small{text-wrap:wrap;font-size:var(--t5);color:var(--soft)}#truth a{color:#fff;display:inline-block;padding:3px 0}
 #tally{margin:12px 0 10px;color:var(--soft)}
 #res .bit{display:inline-block}
-#next{position:sticky;bottom:0}#next:focus-visible{outline:2px solid #fff;outline-offset:-6px}
+/* solid all round, so words scrolling past never show at its edges */
+#next{position:sticky;bottom:0;box-shadow:0 0 0 6px var(--bg),0 8px 0 6px var(--bg)}#next:focus-visible{outline:2px solid #fff;outline-offset:-6px}
 
 /* one panel sliding across between pictures */
 #wipe{position:fixed;inset:0;overflow:hidden;pointer-events:none;visibility:hidden;z-index:6}

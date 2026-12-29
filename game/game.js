@@ -164,7 +164,7 @@ const toggle=()=>{if(phase!=='check')return;if(!playing&&t>=inc.T-.01)setT(0);pl
 $('play').onclick=toggle;$('back').onclick=()=>step(-1);$('fwd').onclick=()=>step(1);$('next').onclick=()=>{if(anim||turning)return;turning=1;wipe(()=>{turning=0;if(real>=0)real++;else match.i++;next()})};
 // the title screen, at the start and again from the back page
 function home(){load(title());tailor(inc.runner);sharpen(inc.runner);$('paper').hidden=$('desk').hidden=true;$('cover').hidden=false;playing=0;anim=null;drift=0;setT(still?inc.T:inc.T-HOLD.lead);phase='cover';frameCover();size()}
-$('phome').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('ltxt').textContent='Play real VAR calls';real=-1;match=null;tour={you:0,them:0,log:[],hand:[]};home();save();$('start').focus({preventScroll:true})};
+$('phome').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}$('ltxt').textContent='Play real calls';real=-1;match=null;tour={you:0,them:0,log:[],hand:[]};home();save();$('start').focus({preventScroll:true})};
 // LinkedIn takes only the address, so the score is copied for the player to paste
 const LINK='https://claude.ai/artifact/9nc7b9jRagVXE1H1Q4QqML';let shareWords='';
 // LinkedIn fills in the words of a post only on a computer, and Facebook never does. Those get the link, and the words are copied for pasting
@@ -194,7 +194,7 @@ async function boot(d){muteUi();logo();if(!ren)return oops('The replays need 3D 
     const[img,fans]=await Promise.all([gb,fb].map(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)})));
     ren.debug.checkShaderErrors=false;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;post.toneMapped=false;
     await people(JSON.parse(await pb.text()));stadium(img,fans);props();if(cb)await Cloth.load(cb,{ren,BODY,BI});// shirts that move like cloth; without them the plain ones are worn
-    home();$('start').disabled=$('rand').disabled=false;$('load').remove();$('cover').classList.add('ready');$('ltxt').textContent=hashSeed()?'Take the chair':'Play real VAR calls';requestAnimationFrame(tick);setTimeout(()=>{const s=$('still');s.classList.add('done');setTimeout(()=>s.remove(),600)},120);
+    home();$('start').disabled=$('rand').disabled=false;$('load').remove();$('cover').classList.add('ready');$('ltxt').textContent=hashSeed()?'Take the chair':'Play real calls';requestAnimationFrame(tick);setTimeout(()=>{const s=$('still');s.classList.add('done');setTimeout(()=>s.remove(),600)},120);
     if(d&&(d.phase==='check'||d.phase==='intro')){if(d.real>=0&&d.tour?.hand||d.match){real=d.real;match=d.match;tour=d.tour||tour;next()}}}
   catch(e){console.error(e);oops('The replay could not load. Check your connection and reload the page.')}}
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(boot);else boot(hot?.data||{});
