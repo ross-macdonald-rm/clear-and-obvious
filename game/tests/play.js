@@ -1,0 +1,7 @@
+// screens at one size: node play.js dir w h tag [dpr]
+const L=require('./lib');(async()=>{const[,,dir,w,h,tag,dpr,hash]=process.argv;const N=dir.includes('new');const p=await L.open(dir,{w:+w,h:+h,dpr:+(dpr||1),hash:hash||''});await p.waitForTimeout(900);await p.screenshot({path:`p_${tag}_0.png`});
+ await p.evaluate(()=>{window.__st=setTimeout});await p.click('#start');if(N){await p.evaluate(()=>clearTimeout(introT));await p.waitForTimeout(900);await p.screenshot({path:`p_${tag}_1.png`});await p.keyboard.press('Enter');await p.waitForFunction(()=>phase==='check'&&document.getElementById('intro').hidden,null,{timeout:40000})}else await p.waitForTimeout(1500);
+ await p.waitForTimeout(700);await p.evaluate(()=>{playing=0;setT(inc.key);ui()});await p.waitForTimeout(1200);await p.screenshot({path:`p_${tag}_2.png`});
+ const a=await p.evaluate(()=>{const b=document.getElementById('main').getBoundingClientRect();return[b.width,b.height]});
+ await p.evaluate(()=>decide(truth.ans));await p.waitForFunction(()=>anim,null,{polling:100});await p.evaluate(()=>{anim.b=anim.a});await p.waitForFunction(()=>!document.getElementById('glt').hidden,null,{timeout:60000});await p.waitForTimeout(1200);await p.screenshot({path:`p_${tag}_3.png`});
+ const b=await p.evaluate(()=>{const b=document.getElementById('main').getBoundingClientRect();return[b.width,b.height,document.getElementById('deck').scrollHeight-document.getElementById('deck').clientHeight]});console.log(tag,'check',a,'verdict',b,p.errs);await p.done()})()
