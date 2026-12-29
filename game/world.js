@@ -319,7 +319,7 @@ function bootMat(n){const[up,fade,plate,tip,lace,rib]=BOOTS[n],W=1024,H=640,x=k=
   m.onBeforeCompile=s=>{shade(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','')};return m}
 
 /* ---------- pitch-side screens ---------- */
-const boards=[],boardC={},BOARD_IDS=['opticians','windows','pies','fine','bet','dave','spreadsheet','beige','cousin','parking','replyall','sheds','van','slowmo','meal'];
+const boards=[],boardC={},BOARD_IDS=['opticians','windows','pies','fine','extra','dave','spreadsheet','beige','cousin','parking','replyall','sheds','van','slowmo','meal'];
 // drawn once each, as lamps: every dot of the screen is a small dark-edged square, which only shows when you zoom right in
 function boardTex(id){return boardC[id]||(boardC[id]=texOf(canvas(1024,150,(g,w,h)=>{const s=SPONSORS[id];g.fillStyle=s.bg;g.fillRect(0,0,w,h);const f=g.createLinearGradient(0,0,w,0);f.addColorStop(0,'rgba(255,255,255,.12)');f.addColorStop(.5,'rgba(255,255,255,0)');f.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=f;g.fillRect(0,0,w,h);sponsorRow(g,s,w/2,h/2,w-70,s.tail?74:84,s.fg,s.bg,s.hi);
   g.fillStyle='rgba(0,0,0,.2)';for(let x=0;x<w;x+=4)g.fillRect(x,0,1,h);for(let y=0;y<h;y+=4)g.fillRect(0,y,w,1);g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,3,h);g.fillRect(w-3,0,3,h)})))}

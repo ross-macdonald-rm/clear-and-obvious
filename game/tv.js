@@ -28,7 +28,9 @@ function answer(i=inc){const a=truth.ans,by=` by ${words(truth.over??truth.gap??
   default:return a==='pen'?'He missed the ball':'He got the ball'}}
 // the joke under it should not say the answer again
 const ECHO=/^(Onside|Offside|Off|Over|Not over|In|Out|Still in|Arm|Shoulder|Foul|Free-kick|Inside|Outside|Just outside|Outside the box|No goal|Ball first|Man, not ball|He got the ball first|He was on|He was onside|He was off|It was in|It was out|It hit the arm)\. /;
-const quip=s=>s.replace(ECHO,'');
+// and when the same words run straight on, only the rest of the sentence is kept
+const RUNON=/^(?:Onside|Offside|Off|Over|Not over|Out|Still in|Arm),? (?=by |just above )/;
+const quip=s=>s.replace(ECHO,'').replace(RUNON,'').replace(/^[a-z]/,c=>c.toUpperCase());
 
 /* ---------- before each call ---------- */
 let introT=0;

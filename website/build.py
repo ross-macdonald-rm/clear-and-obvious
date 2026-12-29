@@ -19,14 +19,15 @@ g=sub(g,"const LINK='https://claude.ai/artifact/9nc7b9jRagVXE1H1Q4QqML';","const
 open(f'{out}/game.js','w').write(g)
 h=open(f'{src}/index.html').read()
 h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)
-D='You are the video referee. Judge 45 real VAR calls from three camera angles, then find out what the officials did.'
+D='You are the video referee. Judge 45 real calls from three camera angles, then find out what the officials did.'
 h=sub(h,'<title>Clear &amp; Obvious</title>\n',f'''<title>Clear &amp; Obvious</title>
 <meta name="description" content="{D}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clear &amp; Obvious">
 <meta property="og:title" content="Clear &amp; Obvious: can you beat the VAR?">
 <meta property="og:description" content="{D}">
-<!-- THE ADDRESS: if the site is not at {addr}, change it on this one line -->
+<!-- THE ADDRESS: if the site is not at {addr}, change it on these two lines -->
+<meta property="og:url" content="{addr}/">
 <meta property="og:image" content="{addr}/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
