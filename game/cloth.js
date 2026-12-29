@@ -8,7 +8,7 @@
 //   Cloth.guard(man,{ball,r,limX})                 optional: keep the cloth off the ball and behind the measured line
 const Cloth=(()=>{
   const SLOTS=16,COLS=6,B0=76;let ren,on=false,D=null,TW,dRT,nRT,scn,cam,quad,dM,nM,bones,HP,used=0,fmu,fsd,depth;const U={clD:{value:null},clN:{value:null}},ready=new WeakSet(),info=new WeakMap();
-  const un=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+  const un=dec;// world.js unpacks the lists
   const tex=(a,w,h,type,fmt=THREE.RGBAFormat)=>{const t=new THREE.DataTexture(a,w,h,fmt,type);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return t};
   // per body: the folds carried over to its own shirt, its resting shape, and who sits next to whom
   function build(B,b,idx){const f=B.raw.shirt.f,w=un(b.w,Uint16Array),id=un(b.i,Uint16Array),k=un(b.k,Uint8Array),h=un(b.h,Uint8Array),n=b.n,NT=D.tiles.length,src=D.src,AW=COLS*TW,AH=Math.ceil(NT/COLS)*TW,at=new Uint8Array(AW*AH*4),rest=new Float32Array(TW*TW*4);

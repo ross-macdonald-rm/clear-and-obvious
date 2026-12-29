@@ -75,3 +75,12 @@ Quistard must stay credited. The credit is also shown under the results in the g
 
 ## Added on 29 December 2026 (16 more real calls, 45 in all)
 - Facts come from published reports, in our own words. Each call links to its report. Scenes, clubs and players are invented, and positions are our estimate unless the call says otherwise.
+
+## Football boots (2026-12-29)
+- The boots (upper, collar, laces, plate, studs and seven colourways) are our own design, built by world.js when the page opens. No file, scan, photo or maker's mark was used. Free scans of real boots exist, but they carry a real maker's name and design, which this game does not show.
+- The plain MakeHuman shoe (shoes02, CC0) is still inside the game, unseen, because calls are measured on it.
+
+## Faster loading (2026-12-29)
+- people.json and cloth.json hold the same shapes, packed smaller by tests/pack/pack.py (its two source files sit beside it). The pictures inside were saved again as WebP. Change the source files and pack again, never the packed ones.
+- crowd.webp is the crowd, photographed once from the game's own players (tests/bake.js) instead of on every visit.
+- home-tall.webp and home-wide.webp are pictures of the opening scene, shown while the game loads. Take them again (tests/poster.js) if that scene changes.

@@ -12,12 +12,23 @@ const texOf=(c,rep)=>{const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEn
 
 /* ---------- people: MakeHuman bodies (CC0) moved by CMU motion capture ---------- */
 let BODY_N=0,BODY,CLIP,FOLD,TEX;const NB=19,BI={};let PAR;
-const dec=(s,T)=>new T(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const raw64=s=>{const b=atob(s),n=b.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=b.charCodeAt(i);return o.buffer};
+// lists come packed small (see tests/pack.py): "~<mode><bytes><width>|<range or earlier list>|<one letter a byte>"
+function unpack(s,ref){if(s[0]!=='~')return raw64(s);const m=s[1],B=+s[2],w=+s[3],a=s.indexOf('|'),b=s.indexOf('|',a+1),x=s.slice(a+1,b),F=(ref&&x)?ref[x]:null;if(m==='=')return F.slice(0);
+  const n=(s.length-b-1)/B,o=B===2?new Uint16Array(n):new Uint8Array(n),W=m==='i'?1:w,N=n/W,M=B===2?65535:255,R=m==='p'?new o.constructor(F):null;let q=b+1;
+  for(let h=0;h<B;h++)for(let j=0;j<W;j++)for(let i=0,k=j;i<N;i++,k+=W){const c=s.charCodeAt(q++);o[k]|=(c>92?c-36:c-35)<<8*h}
+  if(m!=='r')for(let k=0;k<n;k++){const v=o[k],d=v&1?~(v>>1):v>>1;o[k]=(m==='s'||m==='z'?d+(m==='z'?128:0):m==='p'?d+R[k]:k<W?d:d+o[k-W])&M}
+  return o.buffer}
+const dec=(s,T)=>new T(typeof s==='string'?unpack(s):s);
 // close the nicks in the top of each sock: wherever the rim dips sharply between two neighbours, sew a triangle across
 function mend(P,I){I=[...I];for(let r=0;r<3;r++){const id={},K=[],from={},to={},e=new Set();for(let i=0;i<P.length/3;i++){const k=[0,1,2].map(c=>Math.round(P[i*3+c]*2e3)).join();K[i]=id[k]??(id[k]=i)}
   for(let i=0;i<I.length;i+=3)for(let j=0;j<3;j++)e.add(K[I[i+j]]+'_'+K[I[i+(j+1)%3]]);for(const q of e){const[a,b]=q.split('_').map(Number);if(a!==b&&!e.has(b+'_'+a)&&P[a*3+1]>.3&&P[b*3+1]>.3){to[b]=a;from[a]=b}}
   let n=0;for(const k in to){const v=+k,a=to[v],b=from[v];if(b===undefined||a===b)continue;const y=P[v*3+1];if(y<Math.min(P[a*3+1],P[b*3+1])-.005){I.push(b,v,a);delete from[a];delete to[b];n++}}if(!n)break}return new Uint16Array(I)}
 async function people(D0){
+  const got={};D0.men.forEach((m,i)=>m.parts.forEach(p=>{for(const k in p)if(k!=='n'&&typeof p[k]==='string'){const s=p[k];let b=unpack(s,got);
+    // texture positions are held as a share of their range
+    if(k==='uv'&&s[0]==='~'){const[x,y,w,h]=s.slice(s.indexOf('|')+1,s.indexOf('|',5)).split(',').map(Number),u=new Uint16Array(b),f=new Float32Array(u.length);for(let j=0;j<u.length;j+=2){f[j]=x+u[j]/65535*w;f[j+1]=y+u[j+1]/65535*h}b=f.buffer}
+    p[k]=got[i+'.'+p.n+'.'+k]=b}}));
   D0.names.forEach((n,i)=>BI[n]=i);PAR=D0.par;CLIP={};
   for(const k in D0.clips){const c=D0.clips[k],q=dec(c.q,Int16Array),f=new Float32Array(q.length);for(let i=0;i<q.length;i++)f[i]=q[i]/32767;CLIP[k]={...c,q:f}}
   FOLD=new THREE.TextureLoader().load(D0.fold,()=>{dirty=1});FOLD.wrapS=FOLD.wrapT=THREE.RepeatWrapping;
@@ -27,11 +38,16 @@ async function people(D0){
   const NM=await Promise.all(D0.men.map(async m=>{const o={};for(const k in m.nm){o[k]=await pic(m.nm[k]);o[k].encoding=THREE.LinearEncoding}return o}));
   BODY=D0.men.map(m=>{const H=m.bones.map(b=>new V(...b)),geo={},raw={};
     for(const p of m.parts){const P=dec(p.p,Int16Array),f=new Float32Array(P.length);for(let i=0;i<P.length;i++)f[i]=P[i]/8000;
-      const g=geo[p.n]=new THREE.BufferGeometry(),si=dec(p.si,Uint8Array),sw=dec(p.sw,Uint8Array);g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.nr,Int8Array),4,true));g.setAttribute('uv',p.uq?new THREE.BufferAttribute(dec(p.uq,Uint16Array),2,true):new THREE.BufferAttribute(dec(p.uv,Float32Array),2));
+      const si=dec(p.si,Uint8Array),sw=dec(p.sw,Uint8Array);if(p.n==='boots'){raw.boots={f,si,sw};continue}
+      const g=geo[p.n]=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.nr,Int8Array),4,true));g.setAttribute('uv',p.uq?new THREE.BufferAttribute(dec(p.uq,Uint16Array),2,true):new THREE.BufferAttribute(dec(p.uv,Float32Array),2));
       g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4,true));if(p.c){const c=dec(p.c,Uint8Array);for(let i=3;i<c.length;i+=4)c[i]=255;g.setAttribute('color',new THREE.BufferAttribute(c,4,true))}g.setIndex(new THREE.BufferAttribute(p.n==='socks'?mend(f,dec(p.i,Uint16Array)):dec(p.i,Uint16Array),1));raw[p.n]={f,si,sw};
       // clothes: sheet positions run downwards, like the drawing
       if(p.n==='shirt'||p.n==='shorts'){const fl=a=>{for(let i=1;i<a.length;i+=2)a[i]=65535-a[i];return a};fl(g.attributes.uv.array);if(p.u2)g.setAttribute('uv2',new THREE.BufferAttribute(fl(dec(p.u2,Uint16Array)),2,true))}}
     if(m.open){const g=geo.skin.clone(),i=dec(m.open.i,Uint16Array),p=dec(m.open.p,Int16Array),n=dec(m.open.nr,Int8Array),P=g.attributes.position.array,N=g.attributes.normal.array;i.forEach((v,j)=>{for(let q=0;q<3;q++)P[v*3+q]=p[j*3+q]/8000;for(let q=0;q<4;q++)N[v*4+q]=n[j*4+q]});m.palm=g}
+    // the drawn boots replace the plain shoe on screen only
+    geo.boots=bootGeo(raw.boots);
+    // and the sock is tucked in, so it never shows through
+    {const a=geo.socks.attributes.position.array.slice(),n=geo.socks.attributes.normal;for(let i=0;i<n.count;i++){const k=.0075*(1-ss(a[i*3+1],.1,.122));if(k)for(let j=0;j<3;j++)a[i*3+j]-=k*n.array[i*n.itemSize+j]/127}geo.socks.setAttribute('position',new THREE.BufferAttribute(a,3))}
     const nm=NM[BODY_N];
     // boot tips and the front of ribs and thighs, read off the mesh
     const b=raw.boots.f,sh=raw.shirt.f,so=raw.shorts.f;let tz=-9;for(let i=0;i<b.length;i+=3)if(b[i]>0&&b[i+2]>tz)tz=b[i+2];
@@ -76,7 +92,7 @@ const fall=(base,u)=>u<=0?base:MX(MX(base,PM(LUNGE),ss(u,0,.26)),PM(PRONE),ss(u,
 const keeper=(x,z,o)=>t=>({x,z:z+.05*Math.sin(t*2+o),yaw:face(-1,0),p:PM({...READY,lean:32+2*Math.sin(t*2.4+o)})});
 
 // eight looks: body, skin map, skin tint, hair mesh (none = cropped, painted on the scalp), hair colour, brow, stubble
-const LOOKS=[{b:0,s:0,t:'#f3e2d8',h:'short02',c:'#3a271b',w:0,d:.42},{b:1,s:1,t:'#ffffff',l:1.1,c:'#0d0a09',w:1,d:.3},{b:2,s:2,t:'#f6e6d2',h:'short01',c:'#15110f',w:0,d:.12},{b:3,s:0,t:'#f1ddd2',h:'short01',c:'#4a3320',w:1,d:.6},{b:1,s:1,t:'#fff4ea',l:1.7,h:'afro01',c:'#120d0b',w:1,d:.35},{b:2,s:2,t:'#e3c6a6',h:'short02',c:'#1a1410',w:1,d:.5},{b:0,s:0,t:'#e2c4aa',h:'short01',c:'#6e5230',w:0,d:.3},{b:3,s:1,t:'#ffffff',l:1.15,c:'#0a0807',w:1,d:.45}],BOOT=['#0f1012','#e9e9ea','#e2502c','#0f1012','#1fb5c9','#d7e23a','#0f1012'];
+const LOOKS=[{b:0,s:0,t:'#f3e2d8',h:'short02',c:'#3a271b',w:0,d:.42},{b:1,s:1,t:'#ffffff',l:1.1,c:'#0d0a09',w:1,d:.3},{b:2,s:2,t:'#f6e6d2',h:'short01',c:'#15110f',w:0,d:.12},{b:3,s:0,t:'#f1ddd2',h:'short01',c:'#4a3320',w:1,d:.6},{b:1,s:1,t:'#fff4ea',l:1.7,h:'afro01',c:'#120d0b',w:1,d:.35},{b:2,s:2,t:'#e3c6a6',h:'short02',c:'#1a1410',w:1,d:.5},{b:0,s:0,t:'#e2c4aa',h:'short01',c:'#6e5230',w:0,d:.3},{b:3,s:1,t:'#ffffff',l:1.15,c:'#0a0807',w:1,d:.45}];
 const matC={};
 // Shirts are drawn flat in centimetres, like a real pattern sheet: front, back, one sleeve, and a strip for the collar
 const SHEET={w:172,h:76,front:30,back:92,sleeve:146,sy:3,collar:52};
@@ -194,9 +210,7 @@ diffuseColor.rgb=mix(diffuseColor.rgb,sc,step(.4,vG.y));if(vG.x>.35){float a=smo
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness+.12*(1.-vColor.r),.8,max(cl,smoothstep(.3,.8,vColor.g)));')
      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse+=(1.-cl)*diffuseColor.rgb*vec3(.055,.014,.008)*(1.-abs(dot(normalize(vViewPosition),normal)));')};
   const card=(map,c,cut,hair)=>{const m=new THREE.MeshStandardMaterial({map,color:c,roughness:hair?.72:.6,side:THREE.DoubleSide,alphaTest:cut,vertexColors:true,skinning:true,...(hair?{bumpMap:map,bumpScale:.006}:{})});m.alphaToCoverage=true;m.onBeforeCompile=s=>{shade(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','').replace('#include <alphatest_fragment>','diffuseColor.a=clamp((diffuseColor.a-ALPHATEST)/max(fwidth(diffuseColor.a),.0001)+.5,0.,1.);if(diffuseColor.a<.02)discard;')};return m};
-  const boots=new THREE.MeshStandardMaterial({color:lin(BOOT[seed%7]),roughness:.34,vertexColors:true,skinning:true});boots.onBeforeCompile=s=>{shade(s);s.uniforms.ac={value:lin(seed%7===1?'#d6322b':seed%7===5?'#15171b':'#f1f2f3')};s.vertexShader='varying vec2 vB;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvB=uv;');
-    s.fragmentShader='varying vec2 vB;uniform vec3 ac;\n'+s.fragmentShader.replace('#include <color_fragment>',`float sole=1.-smoothstep(.10,.13,vB.y);float sw=smoothstep(.03,.0,abs(vB.y-.42-.16*sin(vB.x*2.2+.6))-.045)*step(-.4,vB.x)*step(vB.x,1.1);float col=smoothstep(.93,.97,vB.y);
-float lace=step(.35,vB.x)*step(vB.x,1.15)*smoothstep(.6,.66,vB.y)*step(.5,fract(vB.x*7.));diffuseColor.rgb=mix(diffuseColor.rgb,ac,max(sw,lace*.8));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015),col*.7);diffuseColor.rgb=mix(diffuseColor.rgb,ac*.55,sole);`)};
+  const boots=bootM[seed%7]||(bootM[seed%7]=bootMat(seed%7));
   const tr=kit.plain&&!kit.trim?kit.shirt:kit.trim||'#17191c';
   const M={shirt:garment(kitTex(kit,num,B),B.nm.shirt,[SHEET.w,SHEET.h],tr,true,0),shorts:garment(shortsTex(kit,num,B),B.nm.shorts,[118,46],tr===kit.shorts?(contrast(kit.shirt,kit.shorts)>.15?kit.shirt:kit.ink):tr,false,hemOf(B)),socks:cloth({color:lin(kit.socks)},.22,2,kit.sockTop||(tr===kit.socks?kit.shorts:tr)),boots,skin,eyes:new THREE.MeshStandardMaterial({map:TEX.eye,color:0xb4b4b4,roughness:.08,skinning:true}),brow:card(TEX.brow[L.w],lin(L.c),.3)};
   if(L.h)M['hair_'+L.h]=card(TEX.hair[L.h],lin(L.c).multiplyScalar(3.4),.3,1);return matC[K]=M}
@@ -238,6 +252,72 @@ class Man{
 }
 let ARMB;
 
+/* ---------- football boots ---------- */
+// Our own design, built by the page: a knitted upper wrapped round the foot from the toe to a snug collar, a thin plate, and eleven studs that taper.
+// It fills the space of the plain shoe it replaces. Calls are still measured on that shoe (raw.boots), so no answer can change.
+// each row is one hoop round the foot, toe first: where it meets the sole (along, up), where it crosses the top (along, up), half width, and how square it is below
+const LAST=[[1,.024,1,.0285,.003,.6],[.988,.0212,.992,.034,.019,.55],[.958,.0188,.965,.0405,.0315,.5],[.9,.0158,.915,.0465,.0435,.45],[.81,.0142,.835,.0535,.0535,.42],[.69,.013,.755,.063,.0565,.42],[.56,.0145,.675,.0765,.0525,.45],[.43,.0165,.6,.0895,.0475,.48],[.3,.016,.545,.1,.0445,.5],[.17,.0145,.51,.1075,.0435,.55],[.055,.0165,.49,.112,.0425,.7],[.004,.034,.478,.1155,.042,.9],[-.006,.06,.47,.119,.0415,1],[.012,.088,.462,.1225,.0405,1],[.034,.112,.456,.126,.0395,1]];
+const STUDS=[[.075,-.56],[.075,.56],[.215,-.62],[.215,.62],[.55,-.7],[.54,.72],[.675,-.8],[.665,.8],[.8,-.7],[.79,.72],[.735,0],[.895,-.36],[.89,.4]];
+function bootGeo(raw){const f=raw.f,n=f.length/3;let zb=9,tz=-9,yt=0;const old=[];for(let i=0;i<n;i++)if(f[i*3]>0){old.push(i);const z=f[i*3+2];if(z<zb)zb=z;if(z>tz)tz=z;yt=Math.max(yt,f[i*3+1])}
+  const Lz=tz-zb,sc=Lz/.283,span=s=>{let a=9,b=-9;for(const i of old)if(Math.abs((f[i*3+2]-zb)/Lz-s)<.06){a=Math.min(a,f[i*3]);b=Math.max(b,f[i*3])}return[(a+b)/2,(b-a)/2]},CX=[.1,.62,.95].map(s=>span(s)[0]),mid=s=>s<.62?lerp(CX[0],CX[1],ss(s,.1,.62)):lerp(CX[1],CX[2],ss(s,.62,.95)),wide=span(.62)[1]/.0583;
+  const pos=[],uv=[],col=[],idx=[],foot=[],add=(x,y,z,u,v,a,k=0)=>{pos.push(x,Math.max(0,y),z);uv.push(u,v);col.push(a,255,255,255);foot.push(k);return pos.length/3-1},quad=(a,b,c,d)=>idx.push(a,b,c,a,c,d);
+  // a smooth line through the hoops
+  const hoop=k=>{const K=LAST.length-1,i=Math.min(K-1,k|0),t=k-i,q=j=>LAST[clamp(j,0,K)],a=q(i-1),b=q(i),c=q(i+1),d=q(i+2);return b.map((v,j)=>.5*(2*v+(c[j]-a[j])*t+(2*a[j]-5*v+4*c[j]-d[j])*t*t+(3*v-a[j]-3*c[j]+d[j])*t*t*t))};
+  const K=LAST.length-1,skin=(k,a)=>{const[qs,qy,ts,ty,w,e]=hoop(k),c=Math.cos(a),s=Math.sin(a),up=ss(k,3,11),b=lerp(.34,.5,up),h=c>0?b+(1-b)*Math.pow(c,lerp(1.12,1,up)):b-b*Math.pow(-c,e<.8?.85:1),x=Math.sign(s)*Math.pow(Math.abs(s),c>0?lerp(.96,.9,up):e)*w*wide;
+    let sa=lerp(qs,ts,h),y=lerp(qy,ty,h);y-=.007*ss(k,10,K)*Math.pow(Math.abs(s),2);const p=[mid(sa)+x-.004*ss(h,.4,1)*ss(k,3,7),y*sc,zb+sa*Lz];return p};
+  const NK=34,NA=32,ring=[];
+  for(let i=0;i<=NK;i++){const k=.02+(K-.02)*Math.pow(i/NK,.94),r=[];for(let j=0;j<=NA;j++){const a=-Math.PI+2*Math.PI*j/NA,p=skin(k,a),d=Math.cos(a);r.push(add(...p,k/K,.2+.8*j/NA,Math.round(255*(d<-.6?.55:1))))}ring.push(r)}
+  for(let i=0;i<NK;i++)for(let j=0;j<NA;j++)quad(ring[i][j],ring[i][j+1],ring[i+1][j+1],ring[i+1][j]);
+  {const p=skin(.0,0),q=skin(.0,Math.PI),c=add((p[0]+q[0])/2,(p[1]+q[1])/2,p[2],0,.6,255);for(let j=0;j<NA;j++)idx.push(ring[0][j+1],ring[0][j],c)}
+  // the collar turns in, so it has a thickness
+  {const o=skin(K,0),q=skin(K,Math.PI),cx=(o[0]+q[0])/2,cz=(o[2]+q[2])/2;let last=ring[NK];for(const[s,dy,a]of[[.965,.0014,255],[.92,-.001,170],[.9,-.012,60]]){const r=[];for(let j=0;j<=NA;j++){const p=skin(K,-Math.PI+2*Math.PI*j/NA);r.push(add(cx+(p[0]-cx)*s,p[1]+dy,cz+(p[2]-cz)*s,.93,.15,a))}for(let j=0;j<NA;j++)quad(last[j],last[j+1],r[j+1],r[j]);last=r}}
+  // the plate: wide at the ball and heel, waisted between, with an edge that shows round the side
+  const HW=[[0,.013],[.02,.0235],[.07,.0325],[.16,.036],[.28,.034],[.4,.0335],[.52,.0435],[.63,.0525],[.73,.0545],[.83,.0505],[.91,.041],[.96,.029],[.99,.014],[1,.004]],at=(T,s)=>{let i=0;while(i<T.length-2&&s>T[i+1][0])i++;const a=T[i],b=T[i+1];return lerp(a[1],b[1],clamp((s-a[0])/(b[0]-a[0]),0,1))};
+  const SY=[[0,.0165],[.05,.0128],[.12,.0108],[.25,.0112],[.42,.0125],[.56,.0108],[.8,.0103],[.9,.0112],[.96,.0135],[1,.0195]],NS=30,X=[[-.7,.0085],[-.955,.0078],[-.985,.0032],[-.88,0],[-.42,0],[0,.0011],[.42,0],[.88,0],[.985,.0032],[.955,.0078],[.7,.0085]];let was;
+  for(let i=0;i<=NS;i++){const s=.5-.5*Math.cos(Math.PI*i/NS),w=at(HW,s)*wide,y=at(SY,s)*sc,r=X.map(([x,u],j)=>add(mid(s)+x*w,y+u*sc,zb+(.012+s*.97)*Lz,.05,.06,j<3||j>7?255:205,1));if(was)for(let j=0;j<10;j++)quad(was[j],was[j+1],r[j+1],r[j]);
+    // close the two ends
+    if(!i||i===NS)for(let j=1;j<10;j++)i?idx.push(r[0],r[j],r[j+1]):idx.push(r[0],r[j+1],r[j]);was=r}
+  // studs: a round foot flaring into the plate, blunt at the tip
+  for(const[s,o]of STUDS){const w=at(HW,s)*wide,y=at(SY,s)*sc+.0012,cx=mid(s)+o*w,cz=zb+s*Lz,N=9,rs=[[.0088,y,.16],[.0062,y*.72,.16],[.0047,y*.12,.2],[.0036,0,.2]].map(([r,h,u],q)=>Array.from({length:N},(_,j)=>{const a=2*Math.PI*j/N;return add(cx+Math.cos(a)*r*.86,h,cz+Math.sin(a)*r*1.12,u,.06,q?255:190,1)}));
+    for(let q=0;q<3;q++)for(let j=0;j<N;j++)quad(rs[q][j],rs[q][(j+1)%N],rs[q+1][(j+1)%N],rs[q+1][j]);const c=add(cx,0,cz,.2,.06,255,1);for(let j=0;j<N;j++)idx.push(rs[3][j],rs[3][(j+1)%N],c)}
+  // laces: flat cords crossing the tongue, sitting just proud of it
+  const cord=(k0,a0,k1,a1)=>{const M=7;let l;for(let i=0;i<=M;i++){const t=i/M,k=lerp(k0,k1,t),a=lerp(a0,a1,t),p=new V(...skin(k,a)),u=new V(...skin(k+.05,a)).sub(p).normalize(),v=new V(...skin(k,a+.03)).sub(p).normalize(),nn=u.clone().cross(v).normalize();if(nn.y<0)nn.negate();const lift=.0004+.0022*Math.sin(Math.PI*clamp(t*1.04-.02,0,1))**.4,m=p.addScaledVector(nn,lift),sd=nn.clone().cross(new V(...skin(k1,a1)).sub(new V(...skin(k0,a0))).normalize());
+      const r=[[-.0021,-.0004],[-.0011,.0012],[.0011,.0012],[.0021,-.0004]].map(([x,h])=>add(m.x+sd.x*x+nn.x*h,m.y+sd.y*x+nn.y*h,m.z+sd.z*x+nn.z*h,.27,.06,255));if(l)for(let j=0;j<3;j++)quad(l[j],r[j],r[j+1],l[j+1]);l=r}};
+  for(let i=0;i<6;i++){const k=5.35+i*.82,w=.62+i*.045;cord(k,-w,k+(i<5?.42:0),w);if(i<5)cord(k,w,k+.42,-w)}
+  // weights come from the shoe underneath, so it bends at the ankle with the leg
+  const N=pos.length/3,P=new Float32Array(N*6),si=new Uint8Array(N*8),sw=new Uint8Array(N*8),F=[BI.footL,BI.footR],S=[BI.shinL,BI.shinR],fw=old.map(i=>{let w=0;for(let j=0;j<4;j++)if(raw.si[i*4+j]===F[0])w+=raw.sw[i*4+j]/255;return w});
+  for(let i=0;i<N;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2];let w=1;if(!foot[i]&&y>.035){let a=0,b=0;old.forEach((o,j)=>{const d=(f[o*3]-x)**2+(f[o*3+1]-y)**2+(f[o*3+2]-z)**2,q=1/(d+4e-5)**2;a+=q*fw[j];b+=q});w=a/b}
+    for(const m of[0,1]){const q=i+m*N;P[q*3]=m?-x:x;P[q*3+1]=y;P[q*3+2]=z;si[q*4]=F[m];si[q*4+1]=S[m];sw[q*4]=Math.round(w*255);sw[q*4+1]=255-sw[q*4]}}
+  const I=new Uint16Array(idx.length*2);idx.forEach((v,i)=>{I[i]=v});for(let i=0;i<idx.length;i+=3){I[idx.length+i]=idx[i]+N;I[idx.length+i+1]=idx[i+2]+N;I[idx.length+i+2]=idx[i+1]+N}
+  const g=new THREE.BufferGeometry(),A=(n,a,k,z)=>g.setAttribute(n,new THREE.BufferAttribute(a,k,z));A('position',P,3);A('uv',new Float32Array([...uv,...uv]),2);A('color',new Uint8Array([...col,...col]),4,true);A('skinIndex',si,4);A('skinWeight',sw,4,true);g.setIndex(new THREE.BufferAttribute(I,1));g.computeVertexNormals();
+  // the upper is closed under the foot: share the normals along that join
+  const Q=g.attributes.normal.array;for(const m of[0,N])for(const r of ring){const a=(r[0]+m)*3,b=(r[NA]+m)*3;for(let j=0;j<3;j++)Q[a+j]=Q[b+j]=(Q[a+j]+Q[b+j])/2}return g}
+// seven colourways: upper, fade at the heel, plate, stud tips, laces, collar
+const BOOTS=[['#f4f5f3','#22c7b8','#17191c','#22c7b8','#f4f5f3','#dfe3e2'],['#17181b','#d6322b','#d6322b','#f2f2ef','#d9dadb','#232529'],['#e8f23a','#17191c','#17191c','#e8f23a','#17191c','#cfd92c'],['#1f55d8','#0d1c4d','#f2f3f3','#ff6a2b','#f2f3f3','#173fa6'],['#ff5a36','#a3124b','#f2f3f3','#17191c','#f2f3f3','#e04623'],['#dfe2e6','#8d97a3','#17191c','#c9a24a','#17191c','#c6cbd1'],['#ff4fa0','#5b2bd0','#f2f3f3','#5b2bd0','#f2f3f3','#e23c8c']];
+const bootM=[];let bootBump;
+function bootMat(n){const[up,fade,plate,tip,lace,rib]=BOOTS[n],W=1024,H=640,x=k=>k/14*W,y=a=>(1-(.2+.8*(a+Math.PI)/(2*Math.PI)))*H;
+  // drawn flat: toe on the left, collar on the right, top of the foot along the middle row
+  const eye=(g,s)=>{g.beginPath();g.moveTo(x(4.7),y(0));g.quadraticCurveTo(x(4.75),y(s*.55),x(5.6),y(s*.62));g.lineTo(x(10.6),y(s*.86));g.lineTo(x(11),y(0));g.closePath()};
+  const t=texOf(canvas(W,H,g=>{g.fillStyle=up;g.fillRect(0,0,W,H);
+    // colour comes in from the heel as a fade of small dots
+    for(let k=6.2;k<14;k+=.17)for(let a=-3.1,q=0;a<3.1;a+=.085,q++){const h=Math.abs(a)/Math.PI,d=ss(k+h*3.4,9.3,14.2);if(d<.02)continue;g.fillStyle=fade;g.beginPath();g.ellipse(x(k+(q%2)*.085),y(a),d*8.6,d*8.6*1.15,0,0,7);g.fill()}
+    for(const s of[1,-1]){eye(g,s);g.fillStyle=rib;g.fill();g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=2;g.stroke();
+      for(let i=0;i<6;i++){const k=5.35+i*.82,a=s*(.62+i*.045);disc(g,x(k),y(a),5.5,'rgba(0,0,0,.35)');disc(g,x(k),y(a),3.4,'#0b0c0d')}}
+    // ribbed collar, a pull tab, a dark line where the upper meets the plate, and light wear on the toe
+    g.fillStyle=rib;g.fillRect(x(12.3),0,W,H*.8);g.fillStyle='rgba(0,0,0,.16)';for(let a=-3.1;a<3.1;a+=.075)g.fillRect(x(12.3),y(a),W,2.2);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x(12.3)-2,0,3,H*.8);
+    g.fillStyle=plate;for(const s of[1,-1])g.fillRect(x(11.2),y(s*Math.PI)-(s<0?16:0),W,16);
+    const lo=g.createLinearGradient(0,y(-1.75),0,y(-2.6));lo.addColorStop(0,'rgba(0,0,0,0)');lo.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=lo;g.fillRect(0,y(-1.75),x(10),200);const l2=g.createLinearGradient(0,y(1.75),0,y(2.6));l2.addColorStop(0,'rgba(0,0,0,0)');l2.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=l2;g.fillRect(0,0,x(10),y(1.75));
+    // swatches for the plate, stud, stud tip, lace and lining, along the bottom
+    const sw=(u,w,c)=>{g.fillStyle=c;g.fillRect(u*W,H*.81,w*W,H*.19)};sw(0,.13,plate);sw(.13,.05,plate);sw(.18,.05,tip);sw(.23,.09,lace);sw(.32,.68,rib)}));
+  if(!bootBump){bootBump=new THREE.CanvasTexture(canvas(W,H,g=>{g.fillStyle='#808080';g.fillRect(0,0,W,H);
+    for(let j=0;j<H*.8;j+=4)for(let i=(j/4%2)*3;i<W;i+=6){g.fillStyle=(i+j)%5?'#8c8c8c':'#747474';g.fillRect(i,j,3,2)}
+    // grip ridges where the ball is struck
+    g.lineWidth=4;g.strokeStyle='#c4c4c4';for(let i=0;i<9;i++)for(const s of[1,-1]){g.beginPath();for(let a=.25;a<1.5;a+=.1){const k=1.7+i*.34+a*a*.35;g.lineTo(x(k),y(s*a))}g.stroke()}
+    for(const s of[1,-1]){eye(g,s);g.fillStyle='#6a6a6a';g.fill();g.strokeStyle='#d8d8d8';g.lineWidth=5;g.stroke()}
+    g.fillStyle='#808080';g.fillRect(x(12.3),0,W,H*.8);for(let a=-3.1;a<3.1;a+=.075){g.fillStyle='#b8b8b8';g.fillRect(x(12.3),y(a),W,4)}g.fillStyle='#808080';g.fillRect(0,H*.8,W,H)}));bootBump.anisotropy=8}
+  const m=new THREE.MeshStandardMaterial({map:t,bumpMap:bootBump,bumpScale:.0012,roughness:.42,vertexColors:true,skinning:true});
+  m.onBeforeCompile=s=>{shade(s);s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','')};return m}
+
 /* ---------- pitch-side screens ---------- */
 const boards=[],boardC={},BOARD_IDS=['opticians','windows','pies','fine','bet','dave','spreadsheet','beige','cousin','parking','replyall','sheds','van','slowmo','meal'];
 // drawn once each, as lamps: every dot of the screen is a small dark-edged square, which only shows when you zoom right in
@@ -248,7 +328,7 @@ function runBoards(n,own=[]){const r=rngOf(n*13+5),list=BOARD_IDS.slice();for(le
 
 /* ---------- the ground, under lights ---------- */
 let suns=[],blades,crowdMat,hemi,dome,lamps=[];const focus=new V(42,0,0);
-function stadium(grassImg){
+function stadium(grassImg,crowdImg){
   ARMB=new Set(ARMS.filter(n=>n[0]!=='c').map(n=>BI[n]));
   const rr=rngOf(7),std=(c,r=.85,o={})=>new THREE.MeshStandardMaterial({color:lin(c),roughness:r,...o});
   hemi=new THREE.HemisphereLight(0xffffff,0,1);scene.add(hemi);
@@ -301,13 +381,9 @@ vColor.xyz*=mix(.8,1.15,step(0.,sin(wp.x*3.14159/5.25)));vColor.xyz=mix(vColor.x
   const lampM=new THREE.MeshBasicMaterial({color:0xffffff,fog:false});lamps.push(lampM);for(const z of[-34,34]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,1.5,8),wm);p.position.set(G,.75,z);p.castShadow=true;scene.add(p);const f=new THREE.Mesh(new THREE.PlaneGeometry(.42,.3),new THREE.MeshStandardMaterial({color:lin('#d3202c'),side:THREE.DoubleSide,roughness:.8}));f.position.set(G-.22,1.34,z);f.rotation.y=.3;scene.add(f)}
   for(const[x,z]of[[64,-46],[64,46],[-64,-46],[-64,46]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.35,.6,30,8),steel);p.position.set(x,15,z);scene.add(p);const b=new THREE.Group();b.position.set(x,31,z);for(let i=0;i<20;i++){const q=new THREE.Mesh(new THREE.CircleGeometry(.42,12),lampM);q.position.set((i%5-2)*1.05,((i/5|0)-1.5)*1.05,.1);b.add(q)}b.lookAt(0,0,0);scene.add(b)}
   // the crowd is photographed from the same people, then seated
-  const CO=12,CW=160,CH=214,rt=new THREE.WebGLRenderTarget(CO*CW,CH*2);rt.texture.encoding=THREE.sRGBEncoding;rt.texture.generateMipmaps=true;rt.texture.minFilter=THREE.LinearMipmapLinearFilter;
-  const coats=['#1b2430','#5c1420','#2c3b2a','#c9ccd0','#7b1a24','#1a1c20','#23467e','#8a6a3a','#3d4249','#d8b52a','#46506a','#20242a'],vis=scene.children.filter(o=>o.isMesh||o.isGroup||o.isLine||o.isLineSegments);vis.forEach(o=>o.visible=false);const fg=scene.fog;scene.fog=null;setLight('night',1);
-  const cc=new THREE.PerspectiveCamera(9,CW/CH,1,40);ren.setRenderTarget(rt);ren.setClearColor(0,0);ren.clear();ren.shadowMap.enabled=false;
-  for(let i=0;i<CO*2;i++){const col=coats[(i*5)%12],up=i>=CO,k={shirt:col,shorts:'#1c222c',socks:'#1c222c',ink:col,plain:1,sleeves:1},m=new Man(k,'',()=>({x:0,z:0,yaw:(rr()-.5)*.7,p:PM(up?{la:140,ra:150,lab:25,rab:30,le:30,re:20}:{la:28+rr()*20,ra:28+rr()*20,le:70,re:75,lab:12,rab:12,hd:(rr()-.5)*40,lean:8})}),i%8);
-    m.pose(0);scene.add(m.root);const a=(i%CO)*CW,b=(i/CO|0)*CH;ren.setViewport(a,b,CW,CH);rt.viewport.set(a,b,CW,CH);rt.scissor.set(a,b,CW,CH);rt.scissorTest=true;ren.setRenderTarget(rt);cc.position.set(0,1.75,9);cc.lookAt(0,1.38,0);cc.updateMatrixWorld();ren.render(scene,cc);scene.remove(m.root)}
-rt.scissorTest=false;ren.setRenderTarget(null);ren.shadowMap.enabled=true;vis.forEach(o=>o.visible=true);scene.fog=fg;
-  const cg=new THREE.PlaneGeometry(1.04,1.39),off=new Float32Array(seats.length*2);cg.translate(0,.69,0);crowdMat=new THREE.MeshBasicMaterial({map:rt.texture,alphaTest:.45,side:THREE.DoubleSide});
+  // that was done once beforehand (tests/bake.js) and kept as a picture, which spares every phone the work
+  const CO=12,people=new THREE.Texture(crowdImg);people.encoding=THREE.sRGBEncoding;people.needsUpdate=true;for(let i=0;i<60;i++)rr();
+  const cg=new THREE.PlaneGeometry(1.04,1.39),off=new Float32Array(seats.length*2);cg.translate(0,.69,0);crowdMat=new THREE.MeshBasicMaterial({map:people,alphaTest:.45,side:THREE.DoubleSide});
   crowdMat.onBeforeCompile=s=>{Object.assign(s.uniforms,{T:{get value(){return T.v}},TP:{get value(){return TP.v}},LV:{get value(){return LIVE.v}}});
     s.vertexShader='attribute vec2 cell;uniform float T,TP;\n'+s.vertexShader.replace('#include <uv_vertex>',`float r1=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.2)))*43758.5),r2=fract(r1*91.7);float up=step(TP-.25+r1*.7,T)*step(r2,.62);vUv=(uv+vec2(cell.x,up))/vec2(${CO}.,2.);`)
      .replace('#include <begin_vertex>',`#include <begin_vertex>

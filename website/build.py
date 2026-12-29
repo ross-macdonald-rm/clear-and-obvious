@@ -1,7 +1,7 @@
 # Makes the website version of Clear & Obvious from the game's source.
 # Cloudflare Pages runs "python3 website/build.py" after every change to main and publishes the "site" folder.
 # By hand: python3 website/build.py [source folder] [output folder] [address]
-import sys,os,shutil,re
+import sys,os,shutil,re,hashlib
 here=os.path.dirname(os.path.abspath(__file__));root=os.path.dirname(here);a=sys.argv[1:]
 src=a[0] if a else f'{root}/game'
 out=a[1] if len(a)>1 else f'{root}/site'
@@ -9,7 +9,7 @@ out=a[1] if len(a)>1 else f'{root}/site'
 addr=a[2] if len(a)>2 else re.sub(r'//[0-9a-f]{8}\.(?=[^./]+\.pages\.dev)','//',os.environ.get('CF_PAGES_URL') or 'https://clearandobvious.pages.dev')
 addr=addr.rstrip('/')
 shutil.rmtree(out,ignore_errors=True);os.makedirs(out)
-for f in 'style.css world.js cloth.js clubs.js crests.js incidents.js paper.js teletext.js tv.js game.js people.json cloth.json grass.jpg crowd.mp3 cheer.mp3 groan.mp3'.split():shutil.copyfile(f'{src}/{f}',f'{out}/{f}')
+for f in 'style.css world.js cloth.js clubs.js crests.js incidents.js paper.js teletext.js tv.js game.js people.json cloth.json grass.jpg crowd.webp home-tall.webp home-wide.webp crowd.mp3 cheer.mp3 groan.mp3'.split():shutil.copyfile(f'{src}/{f}',f'{out}/{f}')
 for f in 'preview.jpg favicon.svg icon.png three.min.js'.split():shutil.copyfile(f'{here}/{f}',f'{out}/{f}')
 def sub(s,a,b):
     assert s.count(a)==1,(a,s.count(a));return s.replace(a,b)
@@ -37,9 +37,15 @@ h=sub(h,'<title>Clear &amp; Obvious</title>\n',f'''<title>Clear &amp; Obvious</t
 <link rel="apple-touch-icon" href="icon.png">
 ''')
 h=sub(h,'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','three.min.js')
+# each file is asked for by a mark made from its contents, so a browser can keep it for good and still gets a changed one at once
+mark=lambda f:f+'?v='+hashlib.sha256(open(f'{out}/{f}','rb').read()).hexdigest()[:10]
+g=open(f'{out}/game.js').read()
+for f in 'people.json cloth.json grass.jpg crowd.webp'.split():g=sub(g,f"get('{f}'",f"get('{mark(f)}'")
+open(f'{out}/game.js','w').write(g)
+for f in 'people.json cloth.json home-tall.webp home-wide.webp style.css three.min.js world.js cloth.js clubs.js crests.js incidents.js paper.js teletext.js tv.js game.js'.split():h=sub(h,f'"{f}"',f'"{mark(f)}"')
 open(f'{out}/index.html','w').write(h)
 open(f'{out}/404.html','w').write('<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Page not found</title><body style="margin:0;display:grid;place-content:center;min-height:100vh;background:#050d28;color:#fff;font:18px/1.5 system-ui;text-align:center"><p>That page is offside.</p><p><a style="color:#fff" href="/">Play Clear &amp; Obvious</a></p>')
-open(f'{out}/_headers','w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n')
+open(f'{out}/_headers','w').write('/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n'+''.join(f'/*.{e}\n  Cache-Control: public, max-age=31536000, immutable\n' for e in('js','css','json','webp')))
 n=os.listdir(out);big=max(os.path.getsize(f'{out}/{f}') for f in n)
 assert big<25*1024*1024,'Cloudflare Pages refuses files over 25 MB'
 print(len(n),'files for',addr+'; largest',big//1024,'KB')
