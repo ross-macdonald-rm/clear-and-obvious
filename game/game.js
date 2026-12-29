@@ -19,7 +19,7 @@ const cur=()=>camI<3?inc.cams[camI]:inc.rev;
 // a real one always looks the same, whichever game it turns up in
 function rebuild(n,who){const q=REAL[n],k=q.k,[A,B]=who||castOf(q.id),i=INCIDENTS[q.build]({r:rngOf(q.seed),A,B,want:q.want,o:q.o||{}});return Object.assign(i,{real:q,A,B,light:q.light,ans:q.ans,min:q.min??[27,63,71][k%3],sec:(q.seed*17)%60,sc:q.sc.slice(),home:true,opts:q.opts})}
 // each game deals a fresh hand from the pool: the calls you have gone longest without come first, in a mix of kinds
-const HAND=6,KIND={line:'line',bar:'line',hook:'line',carry:'line',offside:'off',block:'hand',shoulder:'hand',control:'hand',cutback:'out',tackle:'tackle',edge:'edge',beach:'odd'};let seen=[];try{seen=JSON.parse(localStorage.getItem('varroom.seen')||'[]')}catch(e){}if(!Array.isArray(seen))seen=[];
+const HAND=5,KIND={line:'line',bar:'line',hook:'line',carry:'line',offside:'off',block:'hand',shoulder:'hand',control:'hand',cutback:'out',tackle:'tackle',edge:'edge',beach:'odd'};let seen=[];try{seen=JSON.parse(localStorage.getItem('varroom.seen')||'[]')}catch(e){}if(!Array.isArray(seen))seen=[];
 const saw=id=>{seen=seen.filter(x=>x!==id);seen.push(id);try{localStorage.setItem('varroom.seen',JSON.stringify(seen))}catch(e){}};
 function deal(first=-1){const kind=n=>KIND[REAL[n].build],out=first>=0?[first]:[],pool=REAL.map((q,n)=>({n,at:seen.indexOf(q.id),r:Math.random()})).filter(o=>o.n!==first).sort((a,b)=>(a.at<0?-1:a.at)-(b.at<0?-1:b.at)||a.r-b.r);
   for(const[cap,old]of[[2,0],[3,0],[2,1],[9,1]])for(const o of pool)if(out.length<HAND&&!out.includes(o.n)&&(old||o.at<0)&&out.filter(n=>kind(n)===kind(o.n)).length<cap)out.push(o.n);
