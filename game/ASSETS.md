@@ -84,3 +84,7 @@ Quistard must stay credited. The credit is also shown under the results in the g
 - people.json and cloth.json hold the same shapes, packed smaller by tests/pack/pack.py (its two source files sit beside it). The pictures inside were saved again as WebP. Change the source files and pack again, never the packed ones.
 - crowd.webp is the crowd, photographed once from the game's own players (tests/bake.js) instead of on every visit.
 - home-tall.webp and home-wide.webp are pictures of the opening scene, shown while the game loads. Take them again (tests/poster.js) if that scene changes.
+
+## Added on 29 December 2026 (newspaper and teletext pages)
+
+- The back page's newsprint, printed dots, fold, bar code, adverts and all its words are drawn in code by paper.js. The Daily Groan, its writer and its photographer are invented. No real newspaper's name, masthead or layout was copied. The bar code is random stripes and its number is made up.
