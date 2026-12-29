@@ -11,6 +11,9 @@ addr=addr.rstrip('/')
 shutil.rmtree(out,ignore_errors=True);os.makedirs(out)
 for f in 'style.css world.js cloth.js clubs.js crests.js incidents.js paper.js teletext.js tv.js game.js people.json cloth.json grass.jpg crowd.webp home-tall.webp home-wide.webp crowd.mp3 cheer.mp3 groan.mp3'.split():shutil.copyfile(f'{src}/{f}',f'{out}/{f}')
 for f in 'preview.jpg favicon.svg icon.png three.min.js'.split():shutil.copyfile(f'{here}/{f}',f'{out}/{f}')
+# LinkedIn and others keep the first picture they see at an address, so a changed picture gets a new name. preview.jpg stays for links already shared
+pic='preview-'+hashlib.sha256(open(f'{here}/preview.jpg','rb').read()).hexdigest()[:8]+'.jpg'
+shutil.copyfile(f'{here}/preview.jpg',f'{out}/{pic}')
 def sub(s,a,b):
     assert s.count(a)==1,(a,s.count(a));return s.replace(a,b)
 g=open(f'{src}/game.js').read()
@@ -28,7 +31,7 @@ h=sub(h,'<title>Clear &amp; Obvious</title>\n',f'''<title>Clear &amp; Obvious</t
 <meta property="og:description" content="{D}">
 <!-- THE ADDRESS: if the site is not at {addr}, change it on these two lines -->
 <meta property="og:url" content="{addr}/">
-<meta property="og:image" content="{addr}/preview.jpg">
+<meta property="og:image" content="{addr}/{pic}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A striker in black and white stripes meets a slide tackle under the floodlights, beside the words Clear and Obvious">
