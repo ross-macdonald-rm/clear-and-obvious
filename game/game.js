@@ -190,11 +190,11 @@ $('gl').addEventListener('webglcontextlost',e=>e.preventDefault());$('gl').addEv
 /* ---------- start ---------- */
 async function get(url,bytes,on){const r=await fetch(url);if(!r.ok)throw Error(url+' '+r.status);if(!r.body)return r.blob();const rd=r.body.getReader(),out=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);n+=value.length;on(Math.min(1,n/bytes))}return new Blob(out)}
 async function boot(d){muteUi();logo();if(!ren)return oops('The replays need 3D graphics, and this browser has them turned off. Try an up-to-date Chrome or Safari.');
-  try{const pr=k=>{$('load').style.transform=`scaleX(${k})`;$('ltxt').textContent=`Loading the players, ${Math.round(k*100)}%`},[pb,gb,cb]=await Promise.all([get('people.json',7876864,pr),get('grass.jpg',3e5,()=>{}),get('cloth.json',3602178,()=>{}).then(b=>b.text()).then(JSON.parse).catch(()=>null),fontsReady()]);
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(gb)});
-    ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;post.toneMapped=false;
-    await people(JSON.parse(await pb.text()));stadium(img);props();if(cb)await Cloth.load(cb,{ren,BODY,BI});// shirts that move like cloth; without them the plain ones are worn
-    home();$('start').disabled=$('rand').disabled=false;$('load').remove();$('cover').classList.add('ready');$('ltxt').textContent=hashSeed()?'Take the chair':'Play real VAR calls';requestAnimationFrame(tick);
+  try{const pr=k=>{$('load').style.transform=`scaleX(${k})`;$('ltxt').textContent=`Loading the players, ${Math.round(k*100)}%`},[pb,gb,fb,cb]=await Promise.all([get('people.json',5396933,pr),get('grass.jpg',3e5,()=>{}),get('crowd.webp',9e4,()=>{}),get('cloth.json',2869881,()=>{}).then(b=>b.text()).then(JSON.parse).catch(()=>null),fontsReady()]);
+    const[img,fans]=await Promise.all([gb,fb].map(b=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(b)})));
+    ren.debug.checkShaderErrors=false;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.outputEncoding=THREE.LinearEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;post.toneMapped=false;
+    await people(JSON.parse(await pb.text()));stadium(img,fans);props();if(cb)await Cloth.load(cb,{ren,BODY,BI});// shirts that move like cloth; without them the plain ones are worn
+    home();$('start').disabled=$('rand').disabled=false;$('load').remove();$('cover').classList.add('ready');$('ltxt').textContent=hashSeed()?'Take the chair':'Play real VAR calls';requestAnimationFrame(tick);setTimeout(()=>{const s=$('still');s.classList.add('done');setTimeout(()=>s.remove(),600)},120);
     if(d&&(d.phase==='check'||d.phase==='intro')){if(d.real>=0&&d.tour?.hand||d.match){real=d.real;match=d.match;tour=d.tour||tour;next()}}}
   catch(e){console.error(e);oops('The replay could not load. Check your connection and reload the page.')}}
 const hot=window.claude?.hot;if(hot?.ready)hot.ready(boot);else boot(hot?.data||{});

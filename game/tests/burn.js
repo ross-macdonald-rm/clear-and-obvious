@@ -1,0 +1,4 @@
+const L=require('./lib');(async()=>{const want=JSON.parse(require('fs').readFileSync('/tmp/crowd.json'))[0].join();const p=await L.open('../new',{w:640,h:420,init:"window.BURN=0;{const f=Math.random}"});
+console.log(await p.evaluate(want=>{let cell;scene.traverse(o=>{if(o.geometry&&o.geometry.attributes.cell)cell=o});const n=cell.count;
+ // replay the same generator from the same place
+ const src=stadium.toString();const g=rngOf(7);let c=0;const all=[];for(let i=0;i<700000;i++)all.push(g());const a0=[...cell.geometry.attributes.cell.array.slice(0,40)].join();const run=k=>{const o=[];for(let i=0;i<20;i++){const b=k+i*4;o.push(all[b+1]*12|0,all[b+2]*2|0)}return o.join()};let s0=-1,s1=-1;for(let k=0;k<690000;k++){const r=run(k);if(r===a0&&s0<0)s0=k;if(r===want&&s1<0)s1=k}return[s0,s1,s1-s0]},want),p.errs);await p.done()})()
