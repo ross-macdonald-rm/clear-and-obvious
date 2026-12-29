@@ -1,0 +1,3 @@
+// the four recast calls and a paper with each changed sponsor
+const L=require('./lib');(async()=>{const p=await L.open('../new',{w:640,h:420,dpr:1,ls:{'varroom.mute':'1'}});await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
+for(const id of['mitoma-2022','aguero-2019','konate-2026','saka-2026']){await p.evaluate(id=>{tick=()=>{};load(rebuild(REAL.findIndex(q=>q.id===id)));inc.cover=true;phase='cover';followCover=()=>{};coverCam=inc.rev;setT(inc.key);size();draw()},id);await p.waitForTimeout(200);await p.evaluate(()=>draw());await p.screenshot({path:`lk_${id}.png`})}console.log(p.errs);await p.done()})()
