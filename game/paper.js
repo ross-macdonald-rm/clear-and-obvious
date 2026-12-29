@@ -35,42 +35,65 @@ function pressPhoto(w,h){
     if(p.x>G&&mid.x<G-.4&&Math.abs(p.z)<4.5)s-=1.2; // through the net
     const gx=(G-p.x)/(mid.x-p.x);if(gx>0&&gx<1){const gz=p.z+(mid.z-p.z)*gx;if(Math.abs(Math.abs(gz)-3.72)<.5)s-=3}
     if(s>bs){bs=s;best=p}}
-  const d=best.distanceTo(mid),tall=Math.max(1.7,(hi.y-lo.y)*1.12,Math.hypot(hi.x-lo.x,hi.z-lo.z)*h/w*1.1),c=cam('',best.toArray(),[mid.x,mid.y-tall*.16,mid.z],2*Math.atan(tall*.68/d)/D);c.raw=1;
+  const d=best.distanceTo(mid),tall=Math.max(1.7,(hi.y-lo.y)*1.12,Math.hypot(hi.x-lo.x,hi.z-lo.z)*h/w*1.1),c=cam('',best.toArray(),[mid.x,mid.y+tall*.03,mid.z],2*Math.atan(tall*.58/d)/D);c.raw=1;
   const px=ren.getPixelRatio(),ow=W,oh=H,e=ren.toneMappingExposure,cv=document.createElement('canvas');cv.width=w;cv.height=h;sheet.visible=ring.visible=false;
   ren.setPixelRatio(1);ren.setSize(w,h,false);W=w;H=h;ren.toneMappingExposure=e*.85;ren.setRenderTarget(null);ren.setClearColor(0,1);ren.clear();ren.shadowMap.needsUpdate=true;blit(shoot(0,w,h,c),{left:0,top:0,bottom:h,width:w,height:h},1);cv.getContext('2d').drawImage(ren.domElement,0,0,w,h);
   ren.toneMappingExposure=e;W=ow;H=oh;ren.setPixelRatio(px);size();return cv}
 
-function printPage(s,photo){
-  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const g=cv.getContext('2d'),HF='"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif',SF='Georgia,"Times New Roman",serif',RED='#d3111d',INK='#141210',PAPER='#eee9dc';
-  const font=(w,z,f=HF)=>g.font=`${w} ${z}px ${f}`,fit=(t,w,max,wt=900)=>{font(wt,100);const z=Math.min(max,100*w/g.measureText(t).width);font(wt,z);return z};
-  const wrap=(t,x,y,w,lh)=>{let l='';for(const q of t.split(' ')){if(l&&g.measureText(l+' '+q).width>w){g.fillText(l,x,y);y+=lh;l=q}else l=l?l+' '+q:q}g.fillText(l,x,y);return y+lh};
+// the rest of the story: true of any set of calls. It always runs on past the space, as they do
+const COPY=['The verdict came from a small room with three screens, one wheel and a chair that slowly goes down.','Replays were shown from three angles. None was the one the crowd wanted.','Supporters were told to wait. They waited loudly.','A spokesman said the process had worked, and asked what the process was.','One fan drew so many rectangles in the air that a window fitter has been in touch.','Experts agreed it was a game of inches, then argued about centimetres.','The ball was unavailable for comment.','There will now be a review of the review, followed by tea.','A second review will check that the first review was the first one.','The minutes of that meeting will be measured in seconds.'];
+function printPage(s,shootPhoto){
+  const cv=document.createElement('canvas');cv.width=PW;cv.height=PH;const g=cv.getContext('2d'),HF='"Sofia Sans Extra Condensed","Arial Narrow",Impact,sans-serif',SF='Georgia,"Times New Roman",serif',RED='#cf1420',INK='#1a1817',PAPER='#ece7da',L=36,R=PW-36,CW=R-L;
+  const font=(w,z,f=HF)=>g.font=`${w} ${z}px ${f}`,wide=t=>g.measureText(t).width,fit=(t,w,max,wt=900)=>{font(wt,100);const z=Math.min(max,100*w/wide(t));font(wt,z);return z};
+  const text=(t,x,y,al='left')=>{g.textAlign=al;g.fillText(t,x,y);g.textAlign='left'};
   g.textBaseline='alphabetic';g.fillStyle=PAPER;g.fillRect(0,0,PW,PH);
-  // masthead
-  g.fillStyle=RED;g.fillRect(24,24,PW-48,126);g.fillStyle='#fff';font(900,138);g.fillText('DAILY GROAN',46,133);const mw=g.measureText('DAILY GROAN').width;
-  g.fillStyle='#ffe11a';font(900,82);g.textAlign='right';g.fillText('SPORT',PW-46,104);g.fillStyle='#fff';font(700,25);const dt=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});g.fillText(dt+'   95p',PW-46,137);g.textAlign='left';
-  g.fillStyle=INK;g.fillRect(24,150,PW-48,46);g.fillStyle='#ffe11a';font(800,32);g.fillText('TRANSFER LATEST:',42,184);g.fillStyle='#fff';const tw=(font(800,32),g.measureText('TRANSFER LATEST: ').width);g.fillText('MAN SEEN NEAR AIRPORT, PAGES 2 TO 17',46+tw,184);
-  // picture, with the contrast a press would give it
-  const py=196,ph=photo.height;g.save();g.beginPath();g.rect(24,py,PW-48,ph);g.clip();if('filter'in g)g.filter='contrast(1.12) saturate(1.12)';g.drawImage(photo,24,py);g.filter='none';
-  const lines=split(s.head),zs=lines.map(l=>fit(l,PW-100,lines.length>1?285:330)),hh=zs.reduce((a,z)=>a+z*.74,0)+(lines.length-1)*22,base=py+ph-34;
-  const f=g.createLinearGradient(0,base-hh-150,0,py+ph);f.addColorStop(0,'#0000');f.addColorStop(.45,'#000b');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(24,py,PW-48,ph);g.restore();
-  let y=base-hh;lines.forEach((l,i)=>{const z=fit(l,PW-100,lines.length>1?285:330);y+=z*.74;g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#000';g.strokeText(l,50,y);g.fillStyle=i===lines.length-1&&lines.length>1?'#ffe11a':'#fff';g.fillText(l,50,y);y+=22});
-  // roundel
-  g.save();g.translate(PW-150,py+128);g.rotate(.16);g.fillStyle=s.good?'#ffe11a':RED;g.beginPath();for(let i=0;i<48;i++){const a=i*Math.PI/24,q=i%2?98:108;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.fillStyle=s.good?INK:'#fff';g.textAlign='center';font(800,34);g.fillText('YOU GOT',0,-34);font(900,104);g.fillText(s.mark,0,48);g.restore();
-  // strapline
-  const sy=py+ph;g.fillStyle=RED;g.fillRect(24,sy,PW-48,84);g.fillStyle='#fff';const z=fit(s.strap.toUpperCase(),PW-100,82);g.fillText(s.strap.toUpperCase(),50,sy+42+z*.35);
-  // copy
-  const cy=sy+84,cw=672;g.fillStyle=INK;font(900,31);g.fillText('By STAN GRUMBLE, Chief Moaner',42,cy+44);g.fillRect(42,cy+56,cw-20,3);let ty=cy+98;s.body.forEach((p,i)=>{font(i?400:700,33,SF);ty=wrap(p,42,ty,cw-20,39)+7});
+  // the other side of the sheet, showing through
+  g.save();g.translate(PW,0);g.scale(-1,1);g.globalAlpha=.024;g.fillStyle='#000';font(900,250);g.fillText('WEATHER',70,330);for(let c=0;c<4;c++)for(let i=0;i<44;i++)g.fillRect(L+c*257,430+i*22,i%9===8?120:235,9);g.restore();
+  // date line, masthead, bar code
+  const now=new Date(),P=(o)=>now.toLocaleDateString('en-GB',o);g.fillStyle=INK;font(700,23);text(`${P({weekday:'long'})}, ${P({month:'long'})} ${now.getDate()}, ${now.getFullYear()}`,L,46);text('Britain’s most disappointed newspaper',PW/2,46,'center');text('95p',R,46,'right');g.fillRect(L,55,CW,2);
+  const mh=112,my=64,mw=CW-188;g.fillStyle=RED;g.fillRect(L,my,mw,mh);g.fillStyle='#fff';font(900,128);text('DAILY GROAN',L+18,my+mh/2+45);const nw=wide('DAILY GROAN');fit('SPORT',mw-nw-62,128);g.fillStyle='#ffe11a';text('SPORT',L+mw-18,my+mh/2+45,'right');
+  g.fillStyle='#fff';g.fillRect(R-176,my,176,mh);g.fillStyle=INK;{const r=rngOf(338);let x=R-164;while(x<R-14){const w=1+(r()*3|0);g.fillRect(x,my+8,Math.min(w,R-12-x),mh-34);x+=w+1+(r()*3|0)}font(600,19,'"Sofia Sans",sans-serif');text('0 000338 000095',R-88,my+mh-8,'center')}
+  // teaser
+  g.fillStyle='#ffe11a';g.fillRect(L,184,CW,42);g.fillStyle=RED;font(900,32);text('TRANSFER LATEST',L+14,216);const tw=wide('TRANSFER LATEST ');g.fillStyle=INK;font(800,32);text('Man seen near airport',L+18+tw,216);font(700,27);text('Pages 2 to 17',R-14,215,'right');
+  // work up from the foot of the page: columns, strapline, headline. the picture takes what is left
+  const top=234,foot=PH-44,colH=330,sy=foot-colH-70,lines=(z=>z<165&&s.head.includes(' ')?split(s.head):[s.head])(fit(s.head,CW,400)),zs=lines.map(l=>fit(l,CW,lines.length>1?205:300)),hy=sy-16-zs.reduce((a,z)=>a+z*.7+14,-14),ph=Math.round(hy-18-top);
+  halftone(g,shootPhoto(CW,ph),L,top);g.fillStyle=INK;
+  {const[m]=inc.star,c=`${m.kit.club.men[m.num]?.full||'The man in the middle'}, ${m.kit.club.name}`;font(800,24);const k='THE MOMENT ',kw=wide(k);font(600,24);const w=kw+wide(c)+26;g.fillStyle=PAPER;g.fillRect(L,top+ph-38,w,38);g.fillStyle=RED;font(800,24);text(k,L+4,top+ph-10);g.fillStyle=INK;font(600,24);text(c,L+4+kw,top+ph-10);
+   g.save();g.translate(R-8,top+ph-12);g.rotate(-Math.PI/2);g.fillStyle='#fff';font(600,17);g.fillText('Picture: A. TRIPOD',0,0);g.restore()}
+  let y=hy;g.fillStyle=INK;lines.forEach((l,i)=>{font(900,zs[i]);y+=zs[i]*.7;text(l,PW/2,y,'center');y+=14});
+  // the score, in a flash
+  g.save();g.translate(R-104,top+110);g.rotate(.14);g.fillStyle=s.good?'#ffe11a':RED;g.beginPath();for(let i=0;i<40;i++){const a=i*Math.PI/20,q=i%2?84:94;g.lineTo(Math.cos(a)*q,Math.sin(a)*q)}g.fill();g.fillStyle=s.good?INK:'#fff';font(800,30);text('YOU GOT',0,-28,'center');font(900,90);text(s.mark,0,42,'center');g.restore();
+  g.fillStyle=RED;g.fillRect(L,sy,CW,58);g.fillStyle='#fff';const st=s.strap.toUpperCase(),z=fit(st,CW-32,54);text(st,PW/2,sy+29+z*.35,'center');
+  // four narrow columns, three of them the story
+  const gap=24,cw=(CW-3*gap)/4,cy=sy+70,X=i=>L+i*(cw+gap),rule=x=>{g.fillStyle='#8b857a';g.fillRect(x-gap/2-.5,cy+4,1.5,colH-4);g.fillStyle=INK};
+  const flow=(t,w)=>{const out=[];let l=[];for(const q of t.split(' ')){if(l.length&&wide([...l,q].join(' '))>w){out.push(l);l=[q]}else l.push(q)}out.push(l);return out};
+  // set a line to the full measure, unless it ends a paragraph or would gape
+  const setLine=(l,x,yy,w,end)=>{const spare=w-wide(l.join(' ')),n=l.length-1,sp=wide(' ');if(end||n<2)return g.fillText(l.join(' '),x,yy);let q=x;for(const t of l){g.fillText(t,q,yy);q+=wide(t)+sp+spare/n}};
+  g.fillStyle=INK;font(800,35);let ty=cy+34;for(const l of flow(s.body[0],cw*2+gap)){g.fillText(l.join(' '),L,ty);ty+=36}
+  const by=ty-20;g.fillRect(L,by,cw*2+gap,2);font(900,25);g.fillStyle=RED;g.fillText('By STAN GRUMBLE',L,by+27);const bw=wide('By STAN GRUMBLE ');g.fillStyle=INK;font(600,25);g.fillText('Chief Moaner',L+bw,by+27);g.fillRect(L,by+36,cw*2+gap,2);
+  const lh=27,slots=[];for(let c=0;c<3;c++)for(let yy=c<2?by+64:cy+22;yy<=cy+colH-4;yy+=lh)slots.push([X(c),yy]);
+  font(400,23,SF);const r=rngOf(s.mark.charCodeAt(0)*31+s.head.length*7+s.shot),rest=COPY.map(t=>[r(),t]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);let k=0;
+  story:for(const p of[...s.body.slice(1),...rest]){const ls=flow('\u2003'+p,cw);for(let i=0;i<ls.length;i++){if(k>=slots.length-1)break story;setLine(ls[i],...slots[k++],cw,i===ls.length-1)}}
+  font(900,24);const[ex,ey]=slots[slots.length-1];g.fillStyle=RED;g.fillText('■ TURN TO PAGE 62',ex,ey);rule(X(2));rule(X(3));
   // the advert that pays for it: the front man's own shirt sponsor
-  const ax=732,ay=cy+18,aw=PW-24-ax,ah=PH-24-ay;g.strokeStyle='#8b857a';g.lineWidth=2;g.beginPath();g.moveTo(ax-16,ay);g.lineTo(ax-16,PH-24);g.stroke();
-  const sp=s.club.sponsor&&SPONSORS[s.club.sponsor]||SPONSORS.slowmo;g.fillStyle=sp.bg;g.fillRect(ax,ay,aw,ah);g.fillStyle=sp.fg;g.textAlign='center';const line=(t,z,y)=>{font(700,z,'"Sofia Sans",sans-serif');const w=g.measureText(t).width;if(w>aw-24)font(700,z*(aw-24)/w,'"Sofia Sans",sans-serif');g.fillText(t,ax+aw/2,y)};
-  sponsorStack(g,sp===SPONSORS.slowmo?{...sp,lines:['slow','motion'],size:[1,1]}:sp,ax+aw/2,ay+ah*.4,aw-44,ah*.4,sp.fg,sp.bg,true);
-  g.fillStyle=sp.fg;g.textAlign='center';line('proud sponsors of',31,ay+ah*.5+ah*.22);line(s.club.name,31,ay+ah*.5+ah*.22+36);font(700,22);g.fillText('ADVERTISEMENT',ax+aw/2,ay+30);g.textAlign='left';
-  // ink on newsprint: dots, grain, show-through, a fold and tired edges
-  g.globalCompositeOperation='multiply';const dot=document.createElement('canvas');dot.width=dot.height=6;const q=dot.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,6,6);q.fillStyle='#b9b4aa';for(const[a,b]of[[1.5,1.5],[4.5,4.5]]){q.beginPath();q.arc(a,b,1.15,0,7);q.fill()}g.globalAlpha=.55;g.fillStyle=g.createPattern(dot,'repeat');g.fillRect(24,py,PW-48,ph);g.globalAlpha=1;
-  const r=rngOf(77);for(let i=0;i<5200;i++){g.fillStyle=r()<.5?'#d8d0be22':'#8d857522';g.fillRect(r()*PW,r()*PH,1+r()*26,1+r()*1.6)}
-  const edge=g.createRadialGradient(PW/2,PH/2,PH*.4,PW/2,PH/2,PH*.72);edge.addColorStop(0,'#fff');edge.addColorStop(1,'#d9cfb6');g.fillStyle=edge;g.fillRect(0,0,PW,PH);
-  const fo=g.createLinearGradient(0,PH/2-22,0,PH/2+16);fo.addColorStop(0,'#fff');fo.addColorStop(.52,'#c9c4b8');fo.addColorStop(.56,'#f4f1ea');fo.addColorStop(1,'#fff');g.fillStyle=fo;g.fillRect(0,PH/2-22,PW,38);
-  g.globalCompositeOperation='screen';const wear=g.createLinearGradient(0,PH/2+1,0,PH/2+6);wear.addColorStop(0,'#fff0');wear.addColorStop(.5,'#fff3');wear.addColorStop(1,'#fff0');g.fillStyle=wear;g.fillRect(0,PH/2+1,PW,5);g.globalCompositeOperation='source-over';return cv}
+  const ax=X(3),ay=cy+24,aw=cw,ah=cy+colH-ay,sp=s.club.sponsor&&SPONSORS[s.club.sponsor]||SPONSORS.slowmo;font(600,17);g.fillStyle='#5d574d';text('ADVERTISEMENT',ax+aw/2,cy+17,'center');g.fillStyle=sp.bg;g.fillRect(ax,ay,aw,ah);const line=(t,z,yy)=>{font(700,z,'"Sofia Sans",sans-serif');const w=wide(t);if(w>aw-24)font(700,z*(aw-24)/w,'"Sofia Sans",sans-serif');text(t,ax+aw/2,yy,'center')};
+  g.textAlign='center';sponsorStack(g,sp===SPONSORS.slowmo?{...sp,lines:['slow','motion'],size:[1,1]}:sp,ax+aw/2,ay+ah*.4,aw-36,ah*.42,sp.fg,sp.bg,true);g.fillStyle=sp.fg;line('proud sponsors of',24,ay+ah-54);line(s.club.name,24,ay+ah-26);
+  // printer's colour marks, in the margin
+  g.textAlign='left';['#1b9dd0','#d23b84','#f2d31c','#1a1817'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(PW/2-36+i*24,PH-20,7,0,7);g.fill()});
+  press(g);return cv}
+// the picture as four inks, each a screen of dots at its own angle, the blue a shade out of register
+function halftone(g,photo,x,y){const w=photo.width,h=photo.height,c=photo.getContext('2d'),I=c.getImageData(0,0,w,h),d=I.data,o=new Uint8ClampedArray(d.length),K=Math.PI*2/5.2,SC=[[15,.45],[75,.45],[0,.3],[45,.5]].map(([a,k])=>[Math.cos(a*D)*K,Math.sin(a*D)*K,k]);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4,q=(j*w+Math.min(w-1,i+1))*4,lift=v=>Math.min(1,Math.pow(v/255,.9)*1.12-.02);const R=lift(d[q]),G0=lift(d[p+1]),B0=lift(d[p+2]),k=Math.min(1-R,1-G0,1-B0)*.8,ink=[1-R-k,1-G0-k,1-B0-k,k];
+    for(let n=0;n<4;n++){const[a,b,m]=SC[n],v=ink[n],dot=Math.cos(i*a+j*b)*Math.cos(j*a-i*b);ink[n]=Math.max(0,Math.min(1,v+dot*m*Math.min(v,1-v)*1.15))}
+    const kk=1-ink[3]*.94;o[p]=255*(1-ink[0]*.93)*kk;o[p+1]=255*(1-ink[1]*.9)*(1-ink[0]*.12)*kk;o[p+2]=255*(1-ink[2]*.88)*(1-ink[1]*.15)*kk;o[p+3]=255}
+  I.data.set(o);c.putImageData(I,0,0);g.save();g.fillStyle='#ece7da';g.fillRect(x,y,w,h);g.globalCompositeOperation='multiply';g.drawImage(photo,x,y);g.restore()}
+// what newsprint does to all of it: speckle, uneven ink, no true black, a fold, tired edges
+function press(g){const t=document.createElement('canvas');t.width=t.height=256;const q=t.getContext('2d'),I=q.createImageData(256,256),r=rngOf(77);for(let i=0;i<I.data.length;i+=4){const v=r()<.012?205:236+r()*19;I.data[i]=v;I.data[i+1]=v-1;I.data[i+2]=v-4;I.data[i+3]=255}q.putImageData(I,0,0);
+  g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(t,'repeat');g.fillRect(0,0,PW,PH);
+  const edge=g.createRadialGradient(PW/2,PH/2,PH*.42,PW/2,PH/2,PH*.72);edge.addColorStop(0,'#fff');edge.addColorStop(1,'#dcd3bd');g.fillStyle=edge;g.fillRect(0,0,PW,PH);
+  const f=PH/2,fo=g.createLinearGradient(0,f-26,0,f+18);fo.addColorStop(0,'#fff');fo.addColorStop(.56,'#d3cec2');fo.addColorStop(.6,'#f6f3ec');fo.addColorStop(1,'#fff');g.fillStyle=fo;g.fillRect(0,f-26,PW,44);
+  g.globalCompositeOperation='lighten';g.fillStyle='#242120';g.fillRect(0,0,PW,PH);
+  g.globalCompositeOperation='screen';const n=rngOf(9);g.fillStyle='#ffffff16';for(let i=0;i<900;i++)g.fillRect(n()*PW,n()*PH,1+n()*2,1+n()*2);g.fillStyle='#ffffff30';for(let x=0;x<PW;x+=7)if(n()<.6)g.fillRect(x,f+n()*2,2+n()*6,1);g.globalCompositeOperation='source-over'}
 // break a headline where the two halves are most even
 function split(t){const w=t.split(' ');if(w.length<2||t.length<10)return[t];let b=1,d=1e9;for(let i=1;i<w.length;i++){const q=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(q<d){d=q;b=i}}return[w.slice(0,b).join(' '),w.slice(b).join(' ')]}
 
@@ -83,7 +106,7 @@ function results(y,n,t){const T=$('end'),mk=(p,k,x,c)=>{const e=document.createE
   row(mk(T,'tfoot'),'row','Total right',`${y}/${n}`,...(match?[]:[`${t}/${n}`]))}
 
 // the end of a set or a match
-async function finish(){phase='end';const s=story();await Promise.all(['700 30px "Sofia Sans"','700 30px "Sofia Sans Extra Condensed"','800 30px "Sofia Sans Extra Condensed"','30px Bedstead'].map(f=>document.fonts?.load(f))).catch(()=>{});load(real>=0?rebuild(s.shot):matchCall(match,s.shot));const page=printPage((s.club=inc.star[0].kit.club,s),pressPhoto(PW-48,830)),img=$('page');
+async function finish(){phase='end';const s=story();await Promise.all(['700 30px "Sofia Sans"','700 30px "Sofia Sans Extra Condensed"','800 30px "Sofia Sans Extra Condensed"','30px Bedstead'].map(f=>document.fonts?.load(f))).catch(()=>{});load(real>=0?rebuild(s.shot):matchCall(match,s.shot));const page=printPage((s.club=inc.star[0].kit.club,s),pressPhoto),img=$('page');
   const n=tour.log.length,y=tour.you,t=tour.them;await Promise.all([setPicture(img,page,'image/jpeg',`Daily Groan back page. ${s.head} ${s.strap}. ${s.body.join(' ')}`),setPicture($('tele'),teletext(s),'image/png',`Teletext page. ${s.head} ${s.strap}. ${s.body[s.body.length-1]}`)]);showView('paper');
   $('ph').textContent=match?y===n?'A perfect match':`${y} of ${n} right`:y>t?'You beat the officials':y===t?'Level with the officials':'The officials win';$('pt').textContent=match?`Final score: ${match.home.name} ${match.sc[0]}, ${match.away.name} ${match.sc[1]}. Your calls decided it.`:'';
   $('pt').hidden=!match;results(y,n,t);shareWords=`I got ${y} of ${n} ${match?'':'real '}calls right in ${GAME}.${match?'':` The real officials got ${t}.`} Can you do better?`;readyShare();
