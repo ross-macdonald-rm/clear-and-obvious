@@ -23,6 +23,23 @@ The clubs, players and sponsors are fictional, and the real calls are restaged w
 
 I made this with [Claude](https://claude.com/claude-code) over a few days in December 2026. I chose the idea, set the design direction, and played it and sent it back until it felt right. Claude wrote the code, drew the artwork in code and researched the calls.
 
+## Built with
+
+| Part | Built with |
+|---|---|
+| Design and direction | Me, by playing it and sending it back |
+| Code, artwork and research | [Claude](https://claude.com/claude-code) |
+| Game | Plain JavaScript, HTML and CSS, with no framework |
+| 3D graphics | [three.js](https://threejs.org) r128 on WebGL, with custom shaders |
+| Players | [MakeHuman](https://github.com/makehumancommunity/makehuman) bodies, moved by [Carnegie Mellon](https://mocap.cs.cmu.edu) motion capture |
+| Moving shirts | Cloth simulated beforehand, played back by a small neural network |
+| Kits, crests, newspaper and teletext | Drawn in code with Canvas and SVG |
+| Sound | Real crowd recordings from [Freesound](https://freesound.org), and a whistle made with the Web Audio API |
+| Lettering | [Google Fonts](https://fonts.google.com) and [Bedstead](https://bjh21.me.uk/bedstead/) |
+| Data and build scripts | Python |
+| Checks | [Playwright](https://playwright.dev), playing the game in a real browser |
+| Hosting | [Cloudflare Pages](https://pages.cloudflare.com), republished from this repository on every change |
+
 ## How it works
 
 It is plain HTML, CSS and JavaScript with [three.js](https://threejs.org). There is no framework and no server: the published site is a folder of files.
