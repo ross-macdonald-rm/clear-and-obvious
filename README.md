@@ -1,25 +1,66 @@
 # Clear & Obvious
 
-You are the video referee. Judge real calls from three camera angles, then find out what the officials did.
+**You are the video referee. Wind the replay, switch cameras, make the call, then find out what the officials did.**
 
-- `game/` is the game: plain HTML, CSS and JavaScript with three.js. Sources and licences are in `game/ASSETS.md`.
-- `website/` holds the build script, icons, link preview picture and three.js.
-- `site/` is what gets published. The build makes it, so it isn't stored here.
+### [Play it: clearandobvious.pages.dev](https://clearandobvious.pages.dev)
 
-## Going live
+It runs in the browser on a phone or a computer, with nothing to install. A game takes a few minutes.
 
-Cloudflare Pages watches this repository and republishes the site whenever `main` changes. Other branches get their own preview address.
+| | | |
+|---|---|---|
+| ![The home screen: a slide tackle under floodlights, with buttons to play real calls or a made-up match](docs/home.jpg) | ![A goal-line replay: the ball beside the post, three camera angles, a jog wheel and the buttons Goal and No goal](docs/replay.jpg) | ![The results as the back page of an invented newspaper, the Daily Groan](docs/back-page.jpg) |
 
-| Cloudflare setting | Value |
+## The game
+
+- **Play real calls:** five a game, from a pool of 45 that really happened, from the 2002 World Cup to this season. Each verdict says what the officials gave and links to a published report.
+- **Play a made-up match:** two invented clubs and five calls, different every time.
+- **Six kinds of decision:** goal line, offside, handball, tackles, whether a foul was in the box, and whether the ball went out. There is also one beach ball.
+- **The result** is the back page of a tabloid, or a teletext page if you prefer.
+
+The clubs, players and sponsors are fictional, and the real calls are restaged with them. Where no measurement was published, the positions and margins are estimates, and the game says so.
+
+## How it was made
+
+I made this with [Claude](https://claude.com/claude-code) over a few days in December 2026. I chose the idea, set the design direction, and played it and sent it back until it felt right. Claude wrote the code, drew the artwork in code and researched the calls.
+
+## How it works
+
+It is plain HTML, CSS and JavaScript with [three.js](https://threejs.org). There is no framework and no server: the published site is a folder of files.
+
+- **The answer is measured from the scene.** For a goal-line call, the game places the ball and the line in 3D and measures the gap, so the picture and the verdict always agree.
+- **Every replay is repeatable.** Each scene is a function of time and a seed, so you can wind it back and forth a frame at a time and always see the same thing.
+- **The shirts move like cloth.** Folds were simulated beforehand. A small neural network turns each player's pose into folds as you play, and the graphics chip blends them. It changes only the drawing, never the measurement.
+- **The artwork is code.** Kits, crests, sponsors, boots, the newspaper and the teletext page are all drawn by the game.
+- **It is built for phones.** Player data is packed small, and slower phones get a softer picture while things move and a sharp one when they stop.
+
+| File | What it does |
 |---|---|
-| Production branch | `main` |
-| Framework preset | None |
-| Build command | `python3 website/build.py` |
-| Build output directory | `site` |
+| [`game/game.js`](game/game.js) | Game state, drawing, sound and controls |
+| [`game/world.js`](game/world.js) | Players, kits, boots, ground, stadium and light |
+| [`game/incidents.js`](game/incidents.js) | How each kind of call is staged, and the 45 real ones |
+| [`game/cloth.js`](game/cloth.js) | The moving shirts |
+| [`game/clubs.js`](game/clubs.js), [`game/crests.js`](game/crests.js) | The invented clubs, squads, sponsors and badges |
+| [`game/paper.js`](game/paper.js), [`game/teletext.js`](game/teletext.js) | The two results pages |
+| [`game/tests/`](game/tests) | Working scripts used to check the game. Some expect folders from the machine they were written on |
+| [`website/build.py`](website/build.py) | Turns `game/` into the published site |
 
-## Try it on a computer
+## Run it yourself
+
+You need Python 3 and an internet connection for the fonts.
 
 ```
 python3 website/build.py
 python3 -m http.server -d site
 ```
+
+Then open http://localhost:8000.
+
+Cloudflare Pages runs the same build whenever `main` changes and publishes the `site` folder.
+
+## Credits and reuse
+
+Crowd sound is by [Quistard](https://freesound.org/people/Quistard/) (CC BY 3.0, edited) and [Sandermotions](https://freesound.org/people/Sandermotions/) (CC0), on Freesound. The players are built from [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0) and move with motion capture from [Carnegie Mellon University](https://mocap.cs.cmu.edu). The full list, with licences, is in [`game/ASSETS.md`](game/ASSETS.md).
+
+You are welcome to read the code and learn from it. It has no open licence, so please ask before reusing it. Third-party parts keep their own licences.
+
+This is an unofficial fan project, not connected to any club, league, governing body or broadcaster.
