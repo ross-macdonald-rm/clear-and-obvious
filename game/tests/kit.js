@@ -1,4 +1,0 @@
-// close look at the new kit front/side/back, its crest, and the damp towel shirt
-const L=require('./lib');(async()=>{const p=await L.open('../new',{w:460,h:620,dpr:1,ls:{'varroom.mute':'1'}});await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
-for(const[k,q]of[['EEA','home',60],['EEA','home',0],['EEA','home',180],['EEA','away',40],['CHV','home',20]].entries()){await p.evaluate(([c,h,az])=>{tick=()=>{};const i=title(),A=CLUBS[c][h],r=new Man(A,9,t=>({x:40,z:0,yaw:face(1,0),p:idle(t,1)}),1);i.men=[r];i.runner=i.hit=r;load(i);sharpen(r);followCover=()=>{const a=az*D;coverCam=cam('',[40+3.6*Math.cos(a),1.25,3.6*Math.sin(a)],[40,1.0,0],31);coverCam.raw=1};phase='cover';setT(1);followCover();size();draw()},q);await p.waitForTimeout(200);await p.evaluate(()=>draw());await p.screenshot({path:`kit_${k}.png`})}
-await p.setContent('<body style="margin:0;background:#456"></body>').catch(()=>{});console.log(p.errs);await p.done()})()

@@ -1,7 +1,0 @@
-// every real call and a set of match calls: the numbers the game judges by
-const L=require('./lib'),fs=require('fs');(async()=>{const[,,dir,out]=process.argv;const p=await L.open(dir,{w:200,h:300,dpr:.5});
- await p.evaluate(()=>{window.requestAnimationFrame=()=>0});
- const r=await p.evaluate(()=>{const j=m=>JSON.parse(JSON.stringify(m)),n=x=>typeof x==='number'?+x.toFixed(9):x;const T=i=>{const m=measure(i);return{ans:m.ans,over:n(m.over),gap:n(m.gap),man:n(m.man),line:n(m.line),frame:m.frame,spot:m.spot&&[m.spot.x,m.spot.y,m.spot.z].map(n),want:i.ans,T:i.T,key:i.key,min:i.min,sec:i.sec,sc:i.sc,light:i.light,home:i.home,opts:i.opts,nums:i.men.map(x=>x.num),ball:[0,.7,1.3,2].map(t=>i.ball(t).toArray().map(n)),men:i.men.map(x=>{x.pose(1);return x.p[3].toArray().map(n)}),cams:i.cams.map(c=>[c.name,...c.p.toArray(),...c.l.toArray(),c.fov].map(n))}};
-  const o={real:{},match:[]};REAL.forEach((q,k)=>{const i=rebuild(k);o.real[q.id]={...T(i),g:(truth=measure(i),inc=i,typeof answer==='function'?answer(i):graphic().replace(/<[^>]*>/g,' '))};i.men.forEach(m=>m.sk.dispose());for(const k in matC){delete matC[k]}});
-  for(let s=1;s<=40;s++){const m=fixture(s);for(let k=0;k<5;k++){o.match.push({kind:m.kinds[k],...T(matchCall(m,k))});for(const k in matC)delete matC[k]}}return o});
- fs.writeFileSync(out,JSON.stringify(r,null,1));console.log(Object.entries(r.real).map(([k,v])=>[k,v.ans,v.want,v.over??v.gap,v.nums.join('/')].join(' ')).join('\n'));console.log(p.errs.slice(0,5));await p.done()})()

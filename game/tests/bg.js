@@ -1,5 +1,0 @@
-// the boots in real calls: node bg.js name from to  (every call that has a boot cam, plus offsides)
-const L=require('./lib');(async()=>{const[,,n,a,b]=process.argv;const p=await L.open('../new',{w:640,h:420,dpr:1,ls:{'varroom.mute':'1'}});await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
-const ids=await p.evaluate(()=>REAL.map((q,i)=>[i,q.id,q.build]).filter(q=>['edge','tackle','foul','off','offside','line'].includes(q[2])||/tackle|pen/.test(q[2])));if(a==='list'){console.log(await p.evaluate(()=>REAL.map(q=>q.id+':'+q.build).join(' ')));return p.done()}
-let j=0;for(const id of a.split(',')){await p.evaluate(id=>{tick=()=>{};load(rebuild(REAL.findIndex(q=>q.id===id)));inc.cover=true;phase='cover';followCover=()=>{};const cc=inc.cams.find(c=>/boot/i.test(c.n||c.name||JSON.stringify(c)))||inc.cams[1];coverCam={p:cc.p.clone(),l:cc.l.clone(),fov:cc.fov*.62,track:cc.track};setT(inc.key);size();draw()},id);await p.waitForTimeout(150);await p.evaluate(()=>draw());await p.screenshot({path:`bg_${n}_${j++}.png`})}
-console.log(n,await p.evaluate(()=>JSON.stringify(inc.cams[1])),p.errs);await p.done()})()

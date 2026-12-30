@@ -1,3 +1,0 @@
-// every real call at the moment that matters, best camera, zoomed in on the contact: node near.js from to
-const L=require('./lib');(async()=>{const[,,a,b]=process.argv;const p=await L.open('../new',{w:520,h:640,dpr:1});await p.evaluate(()=>{intro=(i,f)=>{phase='check';$('intro').hidden=true};wipe=f=>f();window.requestAnimationFrame=()=>0});
-const n=await p.evaluate(()=>REAL.length);for(let k=+a;k<Math.min(n,+b);k++){await p.evaluate(k=>{real=0;match=null;tour={you:0,them:0,log:[],hand:[k,0]};next();phase='check';playing=0;decide(truth.ans);anim=null;setT(inc.key);$('glt').innerHTML=band();lookCloser();$('glt').hidden=false;ui();draw()},k);await (await p.$('#main')).screenshot({path:`nr${k}.png`})}console.log(p.errs);await p.done()})()

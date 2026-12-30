@@ -1,2 +1,0 @@
-const L=require('./lib');(async()=>{const[,,a,b]=process.argv;const p=await L.open('../new',{w:460,h:300,dpr:1,ls:{'varroom.mute':'1'}});await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
-for(let k=+a;k<+b;k++)for(let c=0;c<4;c++){await p.evaluate(([k,c])=>{tick=()=>{};if(!c)load(rebuild(k));inc.cover=true;phase='cover';followCover=()=>{};coverCam=c<3?inc.cams[c]:inc.rev;setT(inc.key);size();draw()},[k,c]);await p.waitForTimeout(100);await p.evaluate(()=>draw());await p.screenshot({path:`nw_${k}_${c}.png`})}console.log(a,p.errs);await p.done()})()
