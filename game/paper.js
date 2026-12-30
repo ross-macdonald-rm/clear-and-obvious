@@ -80,7 +80,7 @@ function printPage(s,shootPhoto){
   g.textAlign='center';sponsorStack(g,sp===SPONSORS.slowmo?{...sp,lines:['slow','motion'],size:[1,1]}:sp,ax+aw/2,ay+ah*.4,aw-36,ah*.42,sp.fg,sp.bg,true);g.fillStyle=sp.fg;line('proud sponsors of',24,ay+ah-54);line(s.club.name,24,ay+ah-26);
   // printer's colour marks, in the margin
   g.textAlign='left';['#1b9dd0','#d23b84','#f2d31c','#1a1817'].forEach((c,i)=>{g.fillStyle=c;g.beginPath();g.arc(PW/2-36+i*24,PH-20,7,0,7);g.fill()});
-  press(g);return cv}
+  newsprint(g);return cv}
 // the picture as four inks, each a screen of dots at its own angle, the blue a shade out of register
 function halftone(g,photo,x,y){const w=photo.width,h=photo.height,c=photo.getContext('2d'),I=c.getImageData(0,0,w,h),d=I.data,o=new Uint8ClampedArray(d.length),K=Math.PI*2/5.2,SC=[[15,.45],[75,.45],[0,.3],[45,.5]].map(([a,k])=>[Math.cos(a*D)*K,Math.sin(a*D)*K,k]);
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=(j*w+i)*4,q=(j*w+Math.min(w-1,i+1))*4,lift=v=>Math.min(1,Math.pow(v/255,.9)*1.12-.02);const R=lift(d[q]),G0=lift(d[p+1]),B0=lift(d[p+2]),k=Math.min(1-R,1-G0,1-B0)*.8,ink=[1-R-k,1-G0-k,1-B0-k,k];
@@ -88,7 +88,7 @@ function halftone(g,photo,x,y){const w=photo.width,h=photo.height,c=photo.getCon
     const kk=1-ink[3]*.94;o[p]=255*(1-ink[0]*.93)*kk;o[p+1]=255*(1-ink[1]*.9)*(1-ink[0]*.12)*kk;o[p+2]=255*(1-ink[2]*.88)*(1-ink[1]*.15)*kk;o[p+3]=255}
   I.data.set(o);c.putImageData(I,0,0);g.save();g.fillStyle='#ece7da';g.fillRect(x,y,w,h);g.globalCompositeOperation='multiply';g.drawImage(photo,x,y);g.restore()}
 // what newsprint does to all of it: speckle, uneven ink, no true black, a fold, tired edges
-function press(g){const t=document.createElement('canvas');t.width=t.height=256;const q=t.getContext('2d'),I=q.createImageData(256,256),r=rngOf(77);for(let i=0;i<I.data.length;i+=4){const v=r()<.012?205:236+r()*19;I.data[i]=v;I.data[i+1]=v-1;I.data[i+2]=v-4;I.data[i+3]=255}q.putImageData(I,0,0);
+function newsprint(g){const t=document.createElement('canvas');t.width=t.height=256;const q=t.getContext('2d'),I=q.createImageData(256,256),r=rngOf(77);for(let i=0;i<I.data.length;i+=4){const v=r()<.012?205:236+r()*19;I.data[i]=v;I.data[i+1]=v-1;I.data[i+2]=v-4;I.data[i+3]=255}q.putImageData(I,0,0);
   g.globalCompositeOperation='multiply';g.fillStyle=g.createPattern(t,'repeat');g.fillRect(0,0,PW,PH);
   const edge=g.createRadialGradient(PW/2,PH/2,PH*.42,PW/2,PH/2,PH*.72);edge.addColorStop(0,'#fff');edge.addColorStop(1,'#dcd3bd');g.fillStyle=edge;g.fillRect(0,0,PW,PH);
   const f=PH/2,fo=g.createLinearGradient(0,f-26,0,f+18);fo.addColorStop(0,'#fff');fo.addColorStop(.56,'#d3cec2');fo.addColorStop(.6,'#f6f3ec');fo.addColorStop(1,'#fff');g.fillStyle=fo;g.fillRect(0,f-26,PW,44);
