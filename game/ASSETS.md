@@ -26,7 +26,7 @@ Clubs, players and sponsors are fictional. Real calls are restaged.
 - The Daily Groan back page is drawn by the game's own code. The paper, its writer and its adverts are invented.
 
 ## Added on 28 December 2026 (Clear & Obvious)
-No image, font or sound file was added: everything below is drawn by the game's own code (crests.js, clubs.js, world.js, tv.js and paper.js) and is our own work.
+No image, font or sound file was added: everything below is drawn by the game's own code (in the js folder) and is our own work.
 - Eleven illustrated club crests, the home, away and goalkeeper kits, their woven patterns and collars, three invented maker's marks and the league sleeve patch. No real badge, maker's mark or league patch was copied. The Chipping Vale kingfisher is the same crest as in VAR Room.
 - The sponsor names and logos on the shirts, the pitchside boards and the back page. Several names play on well-known ones; the logos are original drawings and the lettering uses the open fonts below.
 - The Clear & Obvious logo and all television graphics: opening titles and score bug. The navy, red and white look is in the spirit of live football coverage, with no channel's logo or graphics copied.
@@ -44,7 +44,7 @@ All are from Google Fonts under the SIL Open Font Licence.
 - The folds in the shirts were simulated for this project with free tools. They are stored in cloth.json and played back by cloth.js. Own work.
 
 ## Changed on 29 December 2026 (calmer screens)
-- The logo was redrawn: a review screen with a ball in the middle. Own work, drawn in code in tv.js.
+- The logo was redrawn: a review screen with a ball in the middle. Own work, drawn in code in broadcast.js.
 - The news ticker, name captions, verdict bar and studio scoreboard were removed. No file was added.
 
 ## Added on 29 December 2026 (real crowd sound)
@@ -77,14 +77,14 @@ Quistard must stay credited. The credit is also shown under the results in the g
 - Facts come from published reports, in our own words. Each call links to its report. Scenes, clubs and players are invented, and positions are our estimate unless the call says otherwise.
 
 ## Football boots (2026-12-29)
-- The boots (upper, collar, laces, plate, studs and seven colourways) are our own design, built by world.js when the page opens. No file, scan, photo or maker's mark was used. Free scans of real boots exist, but they carry a real maker's name and design, which this game does not show.
+- The boots (upper, collar, laces, plate, studs and seven colourways) are our own design, built by boots.js when the page opens. No file, scan, photo or maker's mark was used. Free scans of real boots exist, but they carry a real maker's name and design, which this game does not show.
 - The plain MakeHuman shoe (shoes02, CC0) is still inside the game, unseen, because calls are measured on it.
 
 ## Faster loading (2026-12-29)
-- people.json and cloth.json hold the same shapes, packed smaller by tests/pack/pack.py (its two source files sit beside it). The pictures inside were saved again as WebP. Change the source files and pack again, never the packed ones.
-- crowd.webp is the crowd, photographed once from the game's own players (tests/bake.js) instead of on every visit.
-- home-tall.webp and home-wide.webp are pictures of the opening scene, shown while the game loads. Take them again (tests/poster.js) if that scene changes.
+- people.json and cloth.json hold the same shapes, packed smaller by tools/pack/pack.py from two larger source files, which are not in this repository. The pictures inside were saved again as WebP. Change the source files and pack again, never the packed ones.
+- crowd.webp is the crowd, photographed once from the game's own players instead of on every visit.
+- home-tall.webp and home-wide.webp are pictures of the opening scene, shown while the game loads. Take them again (tools/poster.js) if that scene changes.
 
 ## Added on 29 December 2026 (newspaper and teletext pages)
 
-- The back page's newsprint, printed dots, fold, bar code, adverts and all its words are drawn in code by paper.js. The Daily Groan, its writer and its photographer are invented. No real newspaper's name, masthead or layout was copied. The bar code is random stripes and its number is made up.
+- The back page's newsprint, printed dots, fold, bar code, adverts and all its words are drawn in code by newspaper.js. The Daily Groan, its writer and its photographer are invented. No real newspaper's name, masthead or layout was copied. The bar code is random stripes and its number is made up.

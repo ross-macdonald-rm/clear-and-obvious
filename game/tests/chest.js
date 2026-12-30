@@ -1,2 +1,0 @@
-const L=require('./lib');(async()=>{const p=await L.open('../new',{w:870,h:625,dpr:2});await p.screenshot({path:'cv.png'});
-await p.evaluate(()=>{const k=REAL.findIndex(q=>q.id==='delaney-2024');intro=(i,f)=>{phase='check';$('intro').hidden=true;f()};wipe=f=>f();real=0;match=null;tour={you:0,them:0,log:[],hand:[k,0]};next();playing=0});await p.waitForTimeout(1500);await p.screenshot({path:'ig.png'});console.log(p.errs);await p.done()})()

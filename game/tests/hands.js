@@ -1,4 +1,0 @@
-// every handball, as the player first sees it and in each camera: node hands.js id
-const L=require('./lib');(async()=>{const id=process.argv[2];const p=await L.open('../new',{w:640,h:420,dpr:1,ls:{'varroom.mute':'1','varroom.seen':'[]'}});
-p.on('console',m=>m.type()==='log'&&console.log(id,m.text()));await p.addStyleTag({content:'body>*:not(canvas){opacity:0!important}'});
-for(let c=0;c<4;c++){await p.evaluate(([id,c])=>{tick=()=>{};if(!c){const i=rebuild(REAL.findIndex(q=>q.id===id));load(i);truth=measure(i);phase='cover';followCover=()=>{};console.log(JSON.stringify([truth.ans,truth.gap,(m=>[m.arm,m.along,m.n,m.a])(i.who.near(i.key,i.ball(i.key)))]))}inc.cover=true;const k=c<3?inc.cams[c]:inc.rev;setT(inc.key);coverCam=k;size();const o=shoot;draw()},[id,c]);await p.waitForTimeout(150);await p.evaluate(()=>draw());await p.screenshot({path:`hd_${id}_${c}.png`})}console.log(id,p.errs);await p.done()})()

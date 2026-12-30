@@ -1,0 +1,5 @@
+game/*.json
+website/*.js
+site/
+node_modules/
+*.md

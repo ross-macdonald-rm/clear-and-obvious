@@ -1,2 +1,0 @@
-const L=require('./lib');(async()=>{const p=await L.open('../new',{w:390,h:763,dpr:.5});console.log((await p.evaluate(()=>REAL.map((q,k)=>{const i=rebuild(k);return q.id+' | '+question(i,q.ask)+' | '+i.men.map(m=>m.num)}))).join('\n'));
-console.log(await p.evaluate(()=>{const s=new Set();for(let k=1;k<=25;k++){const m=fixture(k);for(let j=0;j<5;j++){const i=matchCall(m,j);s.add(i.type+' '+question(i,i.ask).replace(/[A-Z][\w’]+ [A-Zv][\w’ ]+?(?=,| get| on| offside|\?)/g,'NAME'))}}return[...s].join('\n')}),p.errs);await p.done()})()

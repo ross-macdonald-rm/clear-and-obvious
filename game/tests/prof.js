@@ -1,3 +1,0 @@
-const L=require('./lib');(async()=>{const p=await L.open(process.argv[2],{w:390,h:844,dpr:1});console.log(JSON.stringify(await p.evaluate(()=>{window.requestAnimationFrame=()=>0;const o={};const T=(n,f)=>{const s=performance.now();const t=f();const c=t.image;c.getContext('2d').getImageData(0,0,1,1);o[n]=performance.now()-s|0};
- for(const c of CODES){for(const k in matC)if(k[0]==='k')delete matC[k];T(c+' shirt '+CLUBS[c].home.pat,()=>kitTex(CLUBS[c].home,9,BODY[0]));T(c+' shorts',()=>shortsTex(CLUBS[c].home,9,BODY[0]))}
- T('hi',()=>kitTex(CLUBS.HIG.home,9,BODY[0],true));T('board',()=>boardTex('meal'));T('crest',()=>({image:canvas(200,200,g=>crest(g,'HIG',100,100,190))}));return o})));await p.done()})()

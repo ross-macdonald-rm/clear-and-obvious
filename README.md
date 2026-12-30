@@ -33,16 +33,21 @@ It is plain HTML, CSS and JavaScript with [three.js](https://threejs.org). There
 - **The artwork is code.** Kits, crests, sponsors, boots, the newspaper and the teletext page are all drawn by the game.
 - **It is built for phones.** Player data is packed small, and slower phones get a softer picture while things move and a sharp one when they stop.
 
+The code is in [`game/js/`](game/js), one subject to a file. Good places to start:
+
 | File | What it does |
 |---|---|
-| [`game/game.js`](game/game.js) | Game state, drawing, sound and controls |
-| [`game/world.js`](game/world.js) | Players, kits, boots, ground, stadium and light |
-| [`game/incidents.js`](game/incidents.js) | How each kind of call is staged, and the 45 real ones |
-| [`game/cloth.js`](game/cloth.js) | The moving shirts |
-| [`game/clubs.js`](game/clubs.js), [`game/crests.js`](game/crests.js) | The invented clubs, squads, sponsors and badges |
-| [`game/paper.js`](game/paper.js), [`game/teletext.js`](game/teletext.js) | The two results pages |
-| [`game/tests/`](game/tests) | Working scripts used to check the game. Some expect folders from the machine they were written on |
-| [`website/build.py`](website/build.py) | Turns `game/` into the published site |
+| [`incidents.js`](game/js/incidents.js) | How each kind of call is staged |
+| [`judging.js`](game/js/judging.js) | The judge: measures the scene and gives the answer |
+| [`real-calls.js`](game/js/real-calls.js) | The 45 real calls, with what the officials gave and the source |
+| [`play.js`](game/js/play.js), [`game.js`](game/js/game.js) | One call from start to finish, and which calls are dealt |
+| [`player.js`](game/js/player.js), [`poses.js`](game/js/poses.js), [`moves.js`](game/js/moves.js) | The players' bodies and how they move |
+| [`cloth.js`](game/js/cloth.js) | The moving shirts |
+| [`stadium.js`](game/js/stadium.js), [`lighting.js`](game/js/lighting.js), [`drawing.js`](game/js/drawing.js) | The ground, the light, and drawing each frame |
+| [`clubs.js`](game/js/clubs.js), [`crests.js`](game/js/crests.js), [`kits.js`](game/js/kits.js) | The invented clubs, sponsors, badges and shirts |
+| [`newspaper.js`](game/js/newspaper.js), [`teletext.js`](game/js/teletext.js) | The two results pages |
+
+[`website/build.py`](website/build.py) turns `game/` into the published site, and [`tools/`](tools) holds the scripts that prepared the packed data, the crowd sound and the loading pictures.
 
 ## Run it yourself
 
@@ -56,6 +61,22 @@ python3 -m http.server -d site
 Then open http://localhost:8000.
 
 Cloudflare Pages runs the same build whenever `main` changes and publishes the `site` folder.
+
+## Checks
+
+The checks play the game in a real browser. With Node 18 or later:
+
+```
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+- **`answers.js`** stages all 45 real calls and 200 made-up ones, measures each, and compares every answer and margin with the saved ones.
+- **`games.js`** plays a full game of each kind with real clicks and tries every control.
+- **`layout.js`** shows every real call at seven screen sizes and looks for anything cut off.
+- **`screens.js`** saves pictures of the main screens, to compare before and after a change.
 
 ## Credits and reuse
 
